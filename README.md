@@ -1,24 +1,47 @@
-Progres PAM :
+## PROGRESS – Backend Development
+Pengembangan backend MahkotaSalon difokuskan pada penyelesaian struktur backend, implementasi API, pengelolaan database, serta pemisahan logika aplikasi ke dalam beberapa layer.
 
-<br/>
-WEEK 1 <br/>
-46ac9a9 Week 1 Inisialisasi struktur:
-3a0ce61 (HEAD -> main, origin/main, origin/HEAD) Week 4 Menambahkan template konfigurasi environment
-46ac9a9 Week 1 Inisialisasi struktur project Mahkota Salon
-<br/>
-WEEK 2
-<br/>
-ae27c51 Week 2 install library
-e0345ee Menambahkan dependencies backend
-ae27c51 Week 2 install library
-e0345ee Menambahkan dependencies backend
-<br/>
-WEEK 3
-<br/>
-8bb4533 Week 3 Menambahkan konfigurasi gitignore
-<br/>
-WEEK 4
-Menambah template konfigurasi env
-git rev-parse --short HEAD
-3a0ce61
+### Progress Development
 
+| No. | Pengembangan | Commit |
+|---|---|---|
+| 1 | Authentication dan Validation Middlewares | `8d4b457` |
+| 2 | API Routes | `a83d8ff` |
+| 3 | Validation | `d5f465f` |
+| 4 | Database Models | `da23205` |
+| 5 | Service Layer | `f08d478` |
+| 6 | Backend Server Configuration | `bae97ff` |
+
+### Struktur Backend
+
+```text
+src/
+├── config/
+│   └── database.js
+├── controllers/
+├── middlewares/
+├── models/
+├── routes/
+├── services/
+├── validations/
+└── index.js
+
+.env
+.env.example
+.gitignore
+package.json
+package-lock.json
+server.js
+README.md
+```
+
+### Hasil Pengembangan
+
+- Membuat konfigurasi koneksi database.
+- Mengimplementasikan authentication dan validation middleware.
+- Membuat API routes untuk autentikasi, layanan, jadwal, keranjang, dan pemesanan.
+- Membuat model untuk pengelolaan data.
+- Memisahkan logika bisnis ke dalam service layer.
+- Mengonfigurasi backend server.
+
+**Status:** Backend development Week 5 telah diselesaikan dan progres telah diunggah ke GitHub.
