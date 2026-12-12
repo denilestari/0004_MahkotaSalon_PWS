@@ -1,0 +1,38 @@
+const express = require('express');
+const router = express.Router();
+
+const authRoutes = require('./auth.routes');
+const layananRoutes = require('./layanan.routes');
+const jadwalRoutes = require('./jadwal.routes');
+const keranjangRoutes = require('./keranjang.routes');
+const pemesananRoutes = require('./pemesanan.routes');
+
+const authMiddleware =
+    require('../middlewares/auth.middleware');
+
+const pemesananController =
+    require('../controllers/pemesanan.controller');
+
+router.use('/', authRoutes);
+
+router.use('/layanan', layananRoutes);
+
+router.use('/jadwal', jadwalRoutes);
+
+router.use('/keranjang', keranjangRoutes);
+
+router.use('/pemesanan', pemesananRoutes);
+
+router.get(
+    '/status/:kode',
+    authMiddleware,
+    pemesananController.getByKode
+);
+
+router.get(
+    '/riwayat',
+    authMiddleware,
+    pemesananController.getAll
+);
+
+module.exports = router;
