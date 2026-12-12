@@ -4,7 +4,9 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node server.js",
+    "dev": "node --watch server.js"
   },
   "keywords": [],
   "author": "",
@@ -17,5 +19,14 @@
     "express": "^5.3.0",
     "jsonwebtoken": "^9.0.3",
     "pg": "^8.23.1"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tari2025/TugasAkhir.git"
+  },
+  "bugs": {
+    "url": "https://github.com/tari2025/TugasAkhir/issues"
+  },
+  "homepage": "https://github.com/tari2025/TugasAkhir#readme",
+  "devDependencies": {}
 }
