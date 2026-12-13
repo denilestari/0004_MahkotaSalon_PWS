@@ -13,19 +13,20 @@ const authMiddleware =
 const pemesananController =
     require('../controllers/pemesanan.controller');
 
+const {
+    kodePemesananValidation
+} = require('../validations/pemesanan.validation');
+
 router.use('/', authRoutes);
-
 router.use('/layanan', layananRoutes);
-
 router.use('/jadwal', jadwalRoutes);
-
 router.use('/keranjang', keranjangRoutes);
-
 router.use('/pemesanan', pemesananRoutes);
 
 router.get(
     '/status/:kode',
     authMiddleware,
+    kodePemesananValidation,
     pemesananController.getByKode
 );
 

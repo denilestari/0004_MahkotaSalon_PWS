@@ -1,40 +1,39 @@
-const registerValidation = (req, res, next) => {
-    const { nama_lengkap, nama, username, email, password } = req.body;
+const {
+    registerValidation,
+    loginValidation,
+    refreshValidation
+} = require('./auth.validation');
 
-    if (!(nama_lengkap || nama) || !email || !password) {
-        return res.status(400).json({
-            message: 'Nama, email dan password wajib diisi'
-        });
-    }
-
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        return res.status(400).json({
-            message: 'Format email tidak valid'
-        });
-    }
-
-    if (typeof password !== 'string' || password.length < 6) {
-        return res.status(400).json({
-            message: 'Password minimal 6 karakter'
-        });
-    }
-
-    next();
+const isUUID = (value) => {
+    return typeof value === 'string' &&
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+            .test(value);
 };
 
-const loginValidation = (req, res, next) => {
-    const { email, password } = req.body;
-
-    if (!email || !password) {
-        return res.status(400).json({
-            message: 'Email dan password wajib diisi'
-        });
+const isTanggalValid = (value) => {
+    if (
+        typeof value !== 'string' ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(value)
+    ) {
+        return false;
     }
 
-    next();
+    const tanggal = new Date(value + 'T00:00:00Z');
+
+    return !Number.isNaN(tanggal.getTime()) &&
+        tanggal.toISOString().slice(0, 10) === value;
+};
+
+const isKodePemesanan = (value) => {
+    return typeof value === 'string' &&
+        /^MKS-[A-F0-9]{12}$/.test(value);
 };
 
 module.exports = {
     registerValidation,
-    loginValidation
+    loginValidation,
+    refreshValidation,
+    isUUID,
+    isTanggalValid,
+    isKodePemesanan
 };

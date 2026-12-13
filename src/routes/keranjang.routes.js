@@ -7,14 +7,33 @@ const keranjangController =
 const authMiddleware =
     require('../middlewares/auth.middleware');
 
+const {
+    tambahKeranjangValidation,
+    keranjangIdValidation
+} = require('../validations/keranjang.validation');
+
 router.use(authMiddleware);
 
-router.get('/', keranjangController.getAll);
+router.get(
+    '/',
+    keranjangController.getAll
+);
 
-router.post('/', keranjangController.add);
+router.post(
+    '/',
+    tambahKeranjangValidation,
+    keranjangController.add
+);
 
-router.delete('/', keranjangController.clear);
+router.delete(
+    '/',
+    keranjangController.clear
+);
 
-router.delete('/:id', keranjangController.remove);
+router.delete(
+    '/:id',
+    keranjangIdValidation,
+    keranjangController.remove
+);
 
 module.exports = router;

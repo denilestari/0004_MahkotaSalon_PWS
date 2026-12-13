@@ -5,7 +5,8 @@ const authController = require('../controllers/auth.controller');
 
 const {
     registerValidation,
-    loginValidation
+    loginValidation,
+    refreshValidation
 } = require('../validations/auth.validation');
 
 router.post(
@@ -20,8 +21,16 @@ router.post(
     authController.login
 );
 
-router.post('/refresh', authController.refresh);
+router.post(
+    '/refresh',
+    refreshValidation,
+    authController.refresh
+);
 
-router.post('/logout', authController.logout);
+router.post(
+    '/logout',
+    refreshValidation,
+    authController.logout
+);
 
 module.exports = router;

@@ -4,8 +4,19 @@ const router = express.Router();
 const jadwalController =
     require('../controllers/jadwal.controller');
 
-router.get('/', jadwalController.getAll);
+const authMiddleware =
+    require('../middlewares/auth.middleware');
 
-router.get('/:id', jadwalController.getById);
+router.use(authMiddleware);
+
+router.get(
+    '/',
+    jadwalController.getAll
+);
+
+router.get(
+    '/:id',
+    jadwalController.getById
+);
 
 module.exports = router;

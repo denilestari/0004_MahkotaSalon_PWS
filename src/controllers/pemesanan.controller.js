@@ -1,101 +1,144 @@
-const pemesananService = require('../services/pemesanan.service');
+const pemesananService =
+    require('../services/pemesanan.service');
+
+function handleError(res, error, message) {
+
+    if ([400, 404, 409].includes(error.status)) {
+        return res.status(error.status).json({
+            message: error.message
+        });
+    }
+
+    if (error.code === '22P02') {
+        return res.status(400).json({
+            message: 'Format ID tidak valid'
+        });
+    }
+
+    if (error.code === '23505') {
+        return res.status(409).json({
+            message: 'Terjadi konflik data. Silakan coba kembali'
+        });
+    }
+
+    console.error(error.message);
+
+    return res.status(500).json({ message });
+}
 
 const pemesananController = {
 
     async create(req, res) {
         try {
-            const result = await pemesananService.create(
-                req.user.id,
-                req.body
-            );
+            const result =
+                await pemesananService.create(
+                    req.user.id,
+                    req.body
+                );
 
             return res.status(201).json(result);
 
         } catch (error) {
-            const errors = [
-                'Jadwal tidak ditemukan atau sudah lewat',
-                'Jadwal sudah penuh',
-                'Keranjang masih kosong'
-            ];
-
-            if (errors.includes(error.message)) {
-                return res.status(400).json({
-                    message: error.message
-                });
-            }
-
-            console.error(error.message);
-
-            return res.status(500).json({
-                message: 'Gagal membuat pemesanan'
-            });
+            return handleError(
+                res,
+                error,
+                'Gagal membuat pemesanan'
+            );
         }
     },
 
     async getAll(req, res) {
         try {
-            const result = await pemesananService.getAll(
-                req.user.id
-            );
+            const result =
+                await pemesananService.getAll(
+                    req.user.id
+                );
 
             return res.status(200).json(result);
 
         } catch (error) {
-            console.error(error.message);
+            return handleError(
+                res,
+                error,
+                'Gagal mengambil riwayat pemesanan'
+            );
+        }
+    },
 
-            return res.status(500).json({
-                message: 'Gagal mengambil riwayat pemesanan'
-            });
+    async getById(req, res) {
+        try {
+            const result =
+                await pemesananService.getById(
+                    req.user.id,
+                    req.params.id
+                );
+
+            return res.status(200).json(result);
+
+        } catch (error) {
+            return handleError(
+                res,
+                error,
+                'Gagal mengambil detail pemesanan'
+            );
         }
     },
 
     async getByKode(req, res) {
         try {
-            const result = await pemesananService.getByKode(
-                req.user.id,
-                req.params.kode
-            );
+            const result =
+                await pemesananService.getByKode(
+                    req.user.id,
+                    req.params.kode
+                );
 
             return res.status(200).json(result);
 
         } catch (error) {
-            if (error.message === 'Pemesanan tidak ditemukan') {
-                return res.status(404).json({
-                    message: error.message
-                });
-            }
+            return handleError(
+                res,
+                error,
+                'Gagal mengambil status pemesanan'
+            );
+        }
+    },
 
-            return res.status(500).json({
-                message: 'Gagal mengambil detail pemesanan'
-            });
+    async update(req, res) {
+        try {
+            const result =
+                await pemesananService.update(
+                    req.user.id,
+                    req.params.id,
+                    req.body
+                );
+
+            return res.status(200).json(result);
+
+        } catch (error) {
+            return handleError(
+                res,
+                error,
+                'Gagal mengubah pemesanan'
+            );
         }
     },
 
     async cancel(req, res) {
         try {
-            const result = await pemesananService.cancel(
-                req.user.id,
-                req.params.kode
-            );
+            const result =
+                await pemesananService.cancel(
+                    req.user.id,
+                    req.params.id
+                );
 
             return res.status(200).json(result);
 
         } catch (error) {
-            if (error.message === 'Pemesanan tidak ditemukan') {
-                return res.status(404).json({
-                    message: error.message
-                });
-            }
-
-            if (error.message === 'Pemesanan tidak dapat dibatalkan') {
-                return res.status(409).json({
-                    message: error.message
-                });
-            }
-
-            return res.status(500).json({
-                message: 'Gagal membatalkan pemesanan'
-            });
+            return handleError(
+                res,
+                error,
+                'Gagal membatalkan pemesanan'
+            );
         }
     }
 };

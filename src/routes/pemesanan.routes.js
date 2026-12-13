@@ -8,12 +8,17 @@ const authMiddleware =
     require('../middlewares/auth.middleware');
 
 const {
-    pemesananValidation
+    pemesananValidation,
+    editPemesananValidation,
+    idPemesananValidation
 } = require('../validations/pemesanan.validation');
 
 router.use(authMiddleware);
 
-router.get('/', pemesananController.getAll);
+router.get(
+    '/',
+    pemesananController.getAll
+);
 
 router.post(
     '/',
@@ -21,10 +26,22 @@ router.post(
     pemesananController.create
 );
 
-router.get('/:kode', pemesananController.getByKode);
+router.get(
+    '/:id',
+    idPemesananValidation,
+    pemesananController.getById
+);
+
+router.put(
+    '/:id',
+    idPemesananValidation,
+    editPemesananValidation,
+    pemesananController.update
+);
 
 router.patch(
-    '/:kode/batal',
+    '/:id/batal',
+    idPemesananValidation,
     pemesananController.cancel
 );
 

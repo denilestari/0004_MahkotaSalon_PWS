@@ -1,26 +1,43 @@
 const jwt = require('jsonwebtoken');
 
-const authMiddleware = (req, res, next) => {
+const { User } = require('../models');
+const { isUUID } = require('../validations/validation');
+
+const authMiddleware = async (req, res, next) => {
     const authHeader = req.headers.authorization;
 
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    if (typeof authHeader !== 'string') {
         return res.status(401).json({
             message: 'Access token tidak ditemukan'
         });
     }
 
-    const token = authHeader.split(' ')[1];
+    const match = /^Bearer\s+(\S+)$/i.exec(authHeader);
+
+    if (!match || match[1].length > 4096) {
+        return res.status(401).json({
+            message: 'Format access token tidak valid'
+        });
+    }
+
+    let decoded;
 
     try {
-        const decoded = jwt.verify(
-            token,
+        decoded = jwt.verify(
+            match[1],
             process.env.ACCESS_TOKEN_SECRET,
             { algorithms: ['HS256'] }
         );
 
-        req.user = decoded;
-
-        next();
+        if (
+            typeof decoded !== 'object' ||
+            !isUUID(decoded.id) ||
+            typeof decoded.exp !== 'number'
+        ) {
+            return res.status(401).json({
+                message: 'Access token tidak valid'
+            });
+        }
 
     } catch (error) {
         return res.status(401).json({
@@ -28,6 +45,26 @@ const authMiddleware = (req, res, next) => {
                 ? 'Access token telah kedaluwarsa'
                 : 'Access token tidak valid'
         });
+    }
+
+    try {
+        const user = await User.findById(decoded.id);
+
+        if (!user) {
+            return res.status(401).json({
+                message: 'Pengguna tidak ditemukan'
+            });
+        }
+
+        req.user = {
+            id: user.id_user,
+            email: user.email
+        };
+
+        next();
+
+    } catch (error) {
+        next(error);
     }
 };
 

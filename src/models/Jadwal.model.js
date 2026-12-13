@@ -1,11 +1,20 @@
 const { pool } = require('../config/database');
 
 const Jadwal = {
+
     async findAll() {
         const result = await pool.query(
-            `SELECT * FROM jadwal
-             WHERE tanggal + jam_mulai > LOCALTIMESTAMP
-             ORDER BY tanggal, jam_mulai`
+            `SELECT
+                id_jadwal,
+                TO_CHAR(tanggal, 'YYYY-MM-DD') AS tanggal,
+                jam_mulai,
+                jam_selesai,
+                kuota,
+                tersedia
+             FROM jadwal
+             WHERE tanggal + jam_mulai >
+                   (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Jakarta')
+             ORDER BY jadwal.tanggal, jam_mulai`
         );
 
         return result.rows;
@@ -13,7 +22,15 @@ const Jadwal = {
 
     async findById(id) {
         const result = await pool.query(
-            'SELECT * FROM jadwal WHERE id_jadwal = $1',
+            `SELECT
+                id_jadwal,
+                TO_CHAR(tanggal, 'YYYY-MM-DD') AS tanggal,
+                jam_mulai,
+                jam_selesai,
+                kuota,
+                tersedia
+             FROM jadwal
+             WHERE id_jadwal = $1`,
             [id]
         );
 
@@ -22,8 +39,17 @@ const Jadwal = {
 
     async findByTanggal(tanggal) {
         const result = await pool.query(
-            `SELECT * FROM jadwal
+            `SELECT
+                id_jadwal,
+                TO_CHAR(tanggal, 'YYYY-MM-DD') AS tanggal,
+                jam_mulai,
+                jam_selesai,
+                kuota,
+                tersedia
+             FROM jadwal
              WHERE tanggal = $1
+             AND tanggal + jam_mulai >
+                 (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Jakarta')
              ORDER BY jam_mulai`,
             [tanggal]
         );
