@@ -7,12 +7,18 @@ const keranjangController =
 const authMiddleware =
     require('../middlewares/auth.middleware');
 
+const requireRole =
+    require('../middlewares/role.middleware');
+
 const {
     tambahKeranjangValidation,
     keranjangIdValidation
 } = require('../validations/keranjang.validation');
 
-router.use(authMiddleware);
+router.use(
+    authMiddleware,
+    requireRole('pelanggan')
+);
 
 router.get(
     '/',

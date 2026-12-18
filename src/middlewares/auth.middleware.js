@@ -57,9 +57,10 @@ const authMiddleware = async (req, res, next) => {
         }
 
         req.user = {
-            id: user.id_user,
-            email: user.email
-        };
+    id: user.id_user,
+    email: user.email,
+    role: decoded.role ?? 'pelanggan'
+};
 
         next();
 
