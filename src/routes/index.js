@@ -10,6 +10,9 @@ const pemesananRoutes = require('./pemesanan.routes');
 const authMiddleware =
     require('../middlewares/auth.middleware');
 
+const requireRole =
+    require('../middlewares/role.middleware');
+
 const pemesananController =
     require('../controllers/pemesanan.controller');
 
@@ -26,6 +29,7 @@ router.use('/pemesanan', pemesananRoutes);
 router.get(
     '/status/:kode',
     authMiddleware,
+    requireRole('pelanggan'),
     kodePemesananValidation,
     pemesananController.getByKode
 );
@@ -33,6 +37,7 @@ router.get(
 router.get(
     '/riwayat',
     authMiddleware,
+    requireRole('pelanggan'),
     pemesananController.getAll
 );
 
