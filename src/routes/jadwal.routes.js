@@ -7,15 +7,28 @@ const jadwalController =
 const authMiddleware =
     require('../middlewares/auth.middleware');
 
-router.use(authMiddleware);
+const requireRole =
+    require('../middlewares/role.middleware');
+
+const {
+    tanggalValidation,
+    jadwalIdValidation
+} = require('../validations/jadwal.validation');
+
+router.use(
+    authMiddleware,
+    requireRole('pelanggan')
+);
 
 router.get(
     '/',
+    tanggalValidation,
     jadwalController.getAll
 );
 
 router.get(
     '/:id',
+    jadwalIdValidation,
     jadwalController.getById
 );
 

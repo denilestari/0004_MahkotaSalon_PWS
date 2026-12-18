@@ -7,13 +7,19 @@ const pemesananController =
 const authMiddleware =
     require('../middlewares/auth.middleware');
 
+const requireRole =
+    require('../middlewares/role.middleware');
+
 const {
     pemesananValidation,
     editPemesananValidation,
     idPemesananValidation
 } = require('../validations/pemesanan.validation');
 
-router.use(authMiddleware);
+router.use(
+    authMiddleware,
+    requireRole('pelanggan')
+);
 
 router.get(
     '/',
