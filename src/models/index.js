@@ -1,14 +1,14 @@
 const { DataTypes: T, Op, literal } = require('sequelize');
-const { sequelize, pool } = require('../config/database');
+const { sequelize } = require('../config/database');
 
 const pk = () => ({
-    type: T.UUID,
+    type: T.INTEGER,
     primaryKey: true,
-    defaultValue: T.UUIDV4
+    autoIncrement: true
 });
 
 const fk = () => ({
-    type: T.UUID,
+    type: T.INTEGER,
     allowNull: false
 });
 
@@ -58,6 +58,20 @@ const Tokens = define('RefreshToken', 'refresh_tokens', {
     created_at: dateNow()
 });
 
+// MODEL API KEY (secret disimpan sebagai hash)
+const ApiKeys = define('ApiKey', 'api_keys', {
+    id_key: pk(),
+    id_user: fk(),
+    nama: str(60),
+    key_prefix: str(12),
+    key_hash: { ...str(64), unique: true },
+    created_at: dateNow(),
+    revoked_at: { type: T.DATE, allowNull: true },
+    last_chat_at: { type: T.DATE, allowNull: true },
+    chat_day: { type: T.DATEONLY, allowNull: true },
+    chat_count: { type: T.INTEGER, allowNull: false, defaultValue: 0 }
+});
+
 // MODEL LAYANAN
 const Layanans = define('Layanan', 'layanan', {
     id_layanan: pk(),
@@ -97,18 +111,6 @@ const Jadwals = define('Jadwal', 'jadwal', {
     }
 });
 
-// MODEL KERANJANG
-const Keranjangs = define('Keranjang', 'keranjang', {
-    id_keranjang: pk(),
-    id_user: fk(),
-    id_layanan: fk(),
-    id_jadwal: fk(),
-    created_at: dateNow()
-}, [{
-    unique: true,
-    fields: ['id_user', 'id_layanan']
-}]);
-
 // MODEL PEMESANAN
 const Pesanans = define('Pemesanan', 'pemesanan', {
     id_pemesanan: pk(),
@@ -136,6 +138,7 @@ const Details = define(
         id_detail: pk(),
         id_pemesanan: fk(),
         id_layanan: fk(),
+        jumlah: { type: T.INTEGER, allowNull: false, defaultValue: 1 },
         harga: {
             type: T.DECIMAL(12, 2),
             allowNull: false
@@ -161,10 +164,8 @@ function relasi(parent, child, key, many, one) {
 }
 
 relasi(Users, Tokens, 'id_user', 'refreshTokens', 'user');
-relasi(Users, Keranjangs, 'id_user', 'keranjang', 'user');
+relasi(Users, ApiKeys, 'id_user', 'apiKeys', 'user');
 relasi(Users, Pesanans, 'id_user', 'pemesanan', 'user');
-relasi(Layanans, Keranjangs, 'id_layanan', 'keranjang', 'layanan');
-relasi(Jadwals, Keranjangs, 'id_jadwal', 'keranjang', 'jadwal');
 relasi(Jadwals, Pesanans, 'id_jadwal', 'pemesanan', 'jadwal');
 relasi(Pesanans, Details, 'id_pemesanan', 'detail', 'pemesanan');
 relasi(Layanans, Details, 'id_layanan', 'detailPemesanan', 'layanan');
@@ -290,82 +291,6 @@ const Jadwal = {
     })
 };
 
-// KERANJANG OPERATIONS
-const Keranjang = {
-    async findAll(id_user) {
-        const rows = await Keranjangs.findAll({
-            where: { id_user },
-            include: [
-                {
-                    association: 'layanan',
-                    required: true
-                },
-                {
-                    association: 'jadwal',
-                    required: false
-                }
-            ],
-            order: [['created_at', 'ASC']]
-        });
-
-        return rows.map(row => {
-            const k = plain(row);
-            const l = k.layanan;
-            const j = k.jadwal || {};
-
-            return {
-                id_keranjang: k.id_keranjang,
-                id_user: k.id_user,
-                id_jadwal: k.id_jadwal,
-                id_layanan: l.id_layanan,
-                nama_layanan: l.nama_layanan,
-                harga: l.harga,
-                gambar: l.gambar,
-                deskripsi: l.deskripsi,
-                tanggal: j.tanggal ?? null,
-                jam_mulai: j.jam_mulai ?? null,
-                jam_selesai: j.jam_selesai ?? null,
-                kuota: j.kuota ?? null,
-                tersedia: j.tersedia ?? null
-            };
-        });
-    },
-
-    async create(idUser, idLayanan, idJadwal, db = pool) {
-        const r = await db.query(
-            `INSERT INTO keranjang
-             (id_user, id_layanan, id_jadwal)
-             VALUES ($1, $2, $3)
-             ON CONFLICT (id_user, id_layanan)
-             DO NOTHING
-             RETURNING *`,
-            [idUser, idLayanan, idJadwal]
-        );
-
-        return r.rows[0];
-    },
-
-    async remove(idUser, idKeranjang, db = pool) {
-        const r = await db.query(
-            `DELETE FROM keranjang
-             WHERE id_user = $1
-             AND id_keranjang = $2`,
-            [idUser, idKeranjang]
-        );
-
-        return r.rowCount;
-    },
-
-    async clear(idUser, db = pool) {
-        const r = await db.query(
-            'DELETE FROM keranjang WHERE id_user = $1',
-            [idUser]
-        );
-
-        return r.rowCount;
-    }
-};
-
 // PEMESANAN OPERATIONS
 const jadwalInclude = {
     association: 'jadwal',
@@ -453,15 +378,16 @@ module.exports = {
     RefreshToken,
     Layanan,
     Jadwal,
-    Keranjang,
+
     Pemesanan,
     DetailPemesanan,
     entities: {
         User: Users,
         RefreshToken: Tokens,
+        ApiKey: ApiKeys,
         Layanan: Layanans,
         Jadwal: Jadwals,
-        Keranjang: Keranjangs,
+
         Pemesanan: Pesanans,
         DetailPemesanan: Details
     }

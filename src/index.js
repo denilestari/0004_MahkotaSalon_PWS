@@ -1,5 +1,7 @@
 const express = require('express');
 const cors = require('cors');
+const path = require('node:path');
+const portal = require('./routes/portal.routes');
 
 const routes = require('./routes');
 const swagger = require('./docs/swagger');
@@ -14,10 +16,10 @@ app.use(express.urlencoded({
     extended: true
 }));
 
+// Vercel melayani public/ sebagai file statis; untuk localhost gunakan Express.
+app.use(express.static(path.resolve(__dirname, '../public')));
 app.get('/', (req, res) => {
-    res.json({
-        message: 'MahkotaSalon API berjalan'
-    });
+    res.sendFile(path.resolve(__dirname, '../public/index.html'));
 });
 
 app.get('/api/health', async (req, res) => {
@@ -42,6 +44,7 @@ app.get('/api/health', async (req, res) => {
 app.use(swagger);
 
 // REST API
+app.use('/api', portal);
 app.use('/api', routes);
 
 // Endpoint tidak ditemukan

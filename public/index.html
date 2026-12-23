@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'"
+    />
+    <title>MahkotaSalon | Portal pelanggan</title>
+    <link rel="stylesheet" href="/assets/salon.css" />
+    <script src="/assets/salon.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="/" aria-label="MahkotaSalon"
+        ><span class="mark">M</span
+        ><span>Mahkota<span class="accent">Salon</span></span></a
+      >
+      <nav>
+        <a href="/api-docs">Swagger API</a
+        ><button id="logout" class="quiet" hidden>Logout</button>
+      </nav>
+    </header>
+    <main>
+      <section id="auth" class="auth-wrap">
+        <div class="intro">
+          <p class="kicker">MahkotaSalon</p>
+          <h1>
+            Perawatan yang<br />
+            lebih dekat.
+          </h1>
+          <p>
+            Temukan layanan, lihat jadwal salon, dan tanyakan informasi kepada
+            asisten kami.
+          </p>
+          <div class="feature-list">
+            <span>Informasi harga dan durasi</span
+            ><span>Jadwal salon terkini</span><span>Portal akses REST API</span>
+          </div>
+        </div>
+        <div class="auth-card">
+          <div class="tabs" role="group" aria-label="Akun">
+            <button id="loginTab" class="selected" type="button">Login</button
+            ><button id="registerTab" type="button">Register</button>
+          </div>
+          <h2 id="authTitle">Selamat datang</h2>
+          <p id="authCaption">Masuk untuk mengakses portal pelanggan.</p>
+          <form id="loginForm">
+            <label
+              >Email<input
+                autocomplete="email"
+                type="email"
+                name="email"
+                required /></label
+            ><label
+              >Password<input
+                type="password"
+                autocomplete="current-password"
+                name="password"
+                required /></label
+            ><button class="primary" type="submit">Masuk</button>
+          </form>
+          <form id="registerForm" hidden>
+            <label
+              >Nama lengkap<input
+                name="nama_lengkap"
+                autocomplete="name"
+                required
+                minlength="2" /></label
+            ><label
+              >Username<input
+                name="username"
+                autocomplete="username"
+                required /></label
+            ><label
+              >Email<input
+                type="email"
+                name="email"
+                autocomplete="email"
+                required /></label
+            ><label
+              >Nomor telepon (opsional)<input
+                type="tel"
+                name="no_telepon"
+                autocomplete="tel" /></label
+            ><label
+              >Password<input
+                name="password"
+                type="password"
+                autocomplete="new-password"
+                minlength="6"
+                required /></label
+            ><button class="primary" type="submit">Buat akun</button>
+          </form>
+          <p id="authStatus" class="status" aria-live="polite"></p>
+        </div>
+      </section>
+      <section id="dashboard" hidden>
+        <div class="dashboard-top">
+          <div>
+            <p class="kicker">Portal pelanggan</p>
+            <h1>Halo, <span id="name"></span>.</h1>
+            <p>Akses data salon dan asisten dalam satu tempat.</p>
+          </div>
+          <a href="/api-docs" class="outline">Buka dokumentasi API</a>
+        </div>
+        <nav class="dashboard-nav" aria-label="Menu pelanggan">
+          <button class="selected" data-tab="orders" type="button">
+            Pesanan
+          </button>
+          <button data-tab="keys" type="button">API Key</button>
+          <button data-tab="chat" type="button">Chatbot</button>
+        </nav>
+        <div class="dashboard-grid">
+          <section class="panel wide" id="ordersPanel">
+            <h2>Pesanan saya</h2>
+            <p>Buat, lihat, ubah jumlah, hapus, dan cari pesanan.</p>
+            <div class="order-layout">
+              <div class="order-create">
+                <h3>Buat pesanan</h3>
+                <form id="orderForm">
+                  <label
+                    >Layanan<select
+                      id="orderService"
+                      name="id_layanan"
+                      required
+                    >
+                      <option value="">Memuat layanan…</option>
+                    </select></label
+                  >
+                  <label
+                    >Jadwal<select id="orderSchedule" name="id_jadwal" required>
+                      <option value="">Memuat jadwal…</option>
+                    </select></label
+                  >
+                  <label
+                    >Jumlah unit<input
+                      type="number"
+                      id="quantity"
+                      name="jumlah"
+                      min="1"
+                      max="20"
+                      step="1"
+                      value="1"
+                      required
+                  /></label>
+                  <div class="total">
+                    Perkiraan total <strong id="estimate">—</strong>
+                  </div>
+                  <button class="primary" type="submit">Buat pesanan</button>
+                </form>
+                <p id="orderStatus" class="status" aria-live="polite"></p>
+              </div>
+              <div class="order-list">
+                <form id="searchForm" class="search">
+                  <input
+                    id="search"
+                    placeholder="Cari ID, kode, atau status"
+                    aria-label="Cari pesanan"
+                  /><button class="outline" type="submit">Cari</button>
+                </form>
+                <div id="orders" aria-live="polite"></div>
+                <p id="listStatus" class="status" aria-live="polite"></p>
+                <div id="detailBox" hidden></div>
+              </div>
+            </div>
+          </section>
+          <aside class="panel wide" id="keysPanel" hidden>
+            <h2>API Key</h2>
+            <p>
+              Gunakan key milik akunmu untuk membaca katalog dan jadwal melalui
+              REST API.
+            </p>
+            <form id="keyForm">
+              <label
+                >Nama key<input
+                  name="nama"
+                  maxlength="60"
+                  value="Demo MahkotaSalon"
+                  required /></label
+              ><button type="submit" class="primary">Generate API Key</button>
+            </form>
+            <div id="newKey" class="secret" hidden>
+              <strong>Salin sekarang (ditampilkan sekali)</strong
+              ><code id="generatedKey"></code
+              ><button id="copyKey" class="outline">Copy key</button>
+            </div>
+            <label
+              >Key aktif untuk chatbot<input
+                id="activeKey"
+                type="password"
+                placeholder="mks_…"
+                autocomplete="off"
+            /></label>
+            <form id="dataForm">
+              <label
+                >Uji endpoint<select id="endpoint">
+                  <option value="/api/v1/layanan">GET /api/v1/layanan</option>
+                  <option value="/api/v1/jadwal">GET /api/v1/jadwal</option>
+                </select></label
+              ><button class="outline" type="submit">Uji API</button>
+            </form>
+            <pre id="dataOutput" hidden></pre>
+            <h3>Key akun</h3>
+            <div id="keys" class="key-list"></div>
+            <p id="keyStatus" class="status" aria-live="polite"></p>
+          </aside>
+          <section class="panel chat-panel wide" id="chatPanel" hidden>
+            <div class="chat-heading">
+              <div>
+                <h2>MahkotaSalon Assistant</h2>
+                <p>Chatbot OpenRouter · data REST API salon</p>
+              </div>
+              <span class="dot"></span>
+            </div>
+            <div class="chat-window" id="messages" aria-live="polite">
+              <div class="message assistant">
+                Halo! Saya dapat membantu mencari informasi layanan, harga,
+                durasi, dan jadwal MahkotaSalon. Buat atau masukkan API Key
+                melalui menu API Key terlebih dahulu.
+              </div>
+            </div>
+            <div class="suggestions" id="suggestions">
+              <button type="button">Berapa harga Hair Spa?</button
+              ><button type="button">Layanan di bawah Rp100.000?</button
+              ><button type="button">Jadwal yang tersedia?</button>
+            </div>
+            <form id="chatForm">
+              <label class="visually-hidden" for="question">Pertanyaan</label>
+              <div class="chat-input">
+                <input
+                  id="question"
+                  name="pertanyaan"
+                  maxlength="500"
+                  placeholder="Tanyakan informasi salon…"
+                  required
+                /><button type="submit" class="primary">Kirim</button>
+              </div>
+            </form>
+            <p id="chatStatus" class="status" aria-live="polite"></p>
+            <small
+              >Jawaban AI dapat keliru. Jangan masukkan password atau informasi
+              pribadi. Chatbot tidak membuat pemesanan.</small
+            >
+          </section>
+        </div>
+      </section>
+    </main>
+    <footer>MahkotaSalon · REST API & AI Assistant</footer>
+  </body>
+</html>

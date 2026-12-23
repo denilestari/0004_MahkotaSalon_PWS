@@ -51,7 +51,7 @@ const pemesananController = {
         try {
             const result =
                 await pemesananService.getAll(
-                    req.user.id
+                    req.user.id, req.query.search
                 );
 
             return res.status(200).json(result);
@@ -120,6 +120,14 @@ const pemesananController = {
                 error,
                 'Gagal mengubah pemesanan'
             );
+        }
+    },
+
+    async remove(req,res) {
+        try {
+            return res.json(await pemesananService.remove(req.user.id,req.params.id));
+        } catch(error) {
+            return handleError(res,error,'Gagal menghapus pemesanan');
         }
     },
 

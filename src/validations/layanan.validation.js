@@ -1,14 +1,15 @@
-const { isUUID } = require('./validation');
+const { isId } = require('./validation');
 
 const layananIdValidation = (req, res, next) => {
     const { id } = req.params;
 
-    if (!isUUID(id)) {
+    if (!isId(id)) {
         return res.status(400).json({
             message: 'ID layanan tidak valid'
         });
     }
 
+    req.params.id = Number(id);
     next();
 };
 

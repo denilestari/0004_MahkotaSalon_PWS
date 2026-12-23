@@ -2,8 +2,8 @@
   "openapi": "3.0.3",
   "info": {
     "title": "MahkotaSalon REST API",
-    "version": "1.0.0",
-    "description": "API Sistem Pemesanan Layanan Salon"
+    "version": "2.1.0",
+    "description": "REST API MahkotaSalon: pemesanan langsung, ID integer, API Key dan chatbot."
   },
   "servers": [
     {
@@ -18,10 +18,9 @@
   "paths": {
     "/": {
       "get": {
-        "tags": [
-          "Health"
-        ],
+        "tags": ["Health"],
         "summary": "Status aplikasi",
+        "security": [],
         "responses": {
           "200": {
             "description": "Berhasil",
@@ -33,22 +32,16 @@
               }
             }
           },
-          "400": {
-            "description": "Data tidak valid"
-          },
-          "500": {
-            "description": "Kesalahan server"
-          }
-        },
-        "security": []
+          "400": {"description": "Data tidak valid"},
+          "500": {"description": "Kesalahan server"}
+        }
       }
     },
     "/api/health": {
       "get": {
-        "tags": [
-          "Health"
-        ],
+        "tags": ["Health"],
         "summary": "Koneksi database",
+        "security": [],
         "responses": {
           "200": {
             "description": "Berhasil",
@@ -60,22 +53,26 @@
               }
             }
           },
-          "400": {
-            "description": "Data tidak valid"
-          },
-          "500": {
-            "description": "Kesalahan server"
-          }
-        },
-        "security": []
+          "400": {"description": "Data tidak valid"},
+          "500": {"description": "Kesalahan server"}
+        }
       }
     },
     "/api/register": {
       "post": {
-        "tags": [
-          "Authentication"
-        ],
+        "tags": ["Authentication"],
         "summary": "Registrasi pelanggan",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Register"
+              }
+            }
+          }
+        },
         "responses": {
           "201": {
             "description": "Berhasil",
@@ -87,50 +84,15 @@
               }
             }
           },
-          "400": {
-            "description": "Data tidak valid"
-          },
-          "500": {
-            "description": "Kesalahan server"
-          }
-        },
-        "security": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/Register"
-              }
-            }
-          }
+          "400": {"description": "Data tidak valid"},
+          "500": {"description": "Kesalahan server"}
         }
       }
     },
     "/api/login": {
       "post": {
-        "tags": [
-          "Authentication"
-        ],
+        "tags": ["Authentication"],
         "summary": "Login pelanggan",
-        "responses": {
-          "200": {
-            "description": "Berhasil",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Tokens"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Data tidak valid"
-          },
-          "500": {
-            "description": "Kesalahan server"
-          }
-        },
         "security": [],
         "requestBody": {
           "required": true,
@@ -141,15 +103,7 @@
               }
             }
           }
-        }
-      }
-    },
-    "/api/refresh": {
-      "post": {
-        "tags": [
-          "Authentication"
-        ],
-        "summary": "Memperbarui token",
+        },
         "responses": {
           "200": {
             "description": "Berhasil",
@@ -161,13 +115,15 @@
               }
             }
           },
-          "400": {
-            "description": "Data tidak valid"
-          },
-          "500": {
-            "description": "Kesalahan server"
-          }
-        },
+          "400": {"description": "Data tidak valid"},
+          "500": {"description": "Kesalahan server"}
+        }
+      }
+    },
+    "/api/refresh": {
+      "post": {
+        "tags": ["Authentication"],
+        "summary": "Memperbarui token",
         "security": [],
         "requestBody": {
           "required": true,
@@ -178,15 +134,38 @@
               }
             }
           }
+        },
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Tokens"
+                }
+              }
+            }
+          },
+          "400": {"description": "Data tidak valid"},
+          "500": {"description": "Kesalahan server"}
         }
       }
     },
     "/api/logout": {
       "post": {
-        "tags": [
-          "Authentication"
-        ],
+        "tags": ["Authentication"],
         "summary": "Logout pelanggan",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Refresh"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Berhasil",
@@ -198,32 +177,26 @@
               }
             }
           },
-          "400": {
-            "description": "Data tidak valid"
-          },
-          "500": {
-            "description": "Kesalahan server"
-          }
-        },
-        "security": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/Refresh"
-              }
-            }
-          }
+          "400": {"description": "Data tidak valid"},
+          "500": {"description": "Kesalahan server"}
         }
       }
     },
     "/api/layanan": {
       "get": {
-        "tags": [
-          "Layanan"
-        ],
+        "tags": ["Layanan"],
         "summary": "Melihat dan mencari layanan",
+        "security": [],
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Berhasil",
@@ -235,32 +208,29 @@
               }
             }
           },
-          "400": {
-            "description": "Data tidak valid"
-          },
-          "500": {
-            "description": "Kesalahan server"
-          }
-        },
-        "security": [],
-        "parameters": [
-          {
-            "name": "search",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ]
+          "400": {"description": "Data tidak valid"},
+          "500": {"description": "Kesalahan server"}
+        }
       }
     },
     "/api/layanan/{id}": {
       "get": {
-        "tags": [
-          "Layanan"
-        ],
+        "tags": ["Layanan"],
         "summary": "Detail layanan",
+        "security": [],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1,
+              "example": 1
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Berhasil",
@@ -272,33 +242,26 @@
               }
             }
           },
-          "400": {
-            "description": "Data tidak valid"
-          },
-          "500": {
-            "description": "Kesalahan server"
-          }
-        },
-        "security": [],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ]
+          "400": {"description": "Data tidak valid"},
+          "500": {"description": "Kesalahan server"}
+        }
       }
     },
     "/api/jadwal": {
       "get": {
-        "tags": [
-          "Jadwal"
-        ],
+        "tags": ["Jadwal"],
         "summary": "Melihat jadwal",
+        "parameters": [
+          {
+            "name": "tanggal",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Berhasil",
@@ -310,38 +273,30 @@
               }
             }
           },
-          "400": {
-            "description": "Data tidak valid"
-          },
-          "401": {
-            "description": "Token tidak valid"
-          },
-          "403": {
-            "description": "Hak akses ditolak"
-          },
-          "500": {
-            "description": "Kesalahan server"
-          }
-        },
-        "parameters": [
-          {
-            "name": "tanggal",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "format": "date"
-            }
-          }
-        ]
+          "400": {"description": "Data tidak valid"},
+          "401": {"description": "Token tidak valid"},
+          "403": {"description": "Hak akses ditolak"},
+          "500": {"description": "Kesalahan server"}
+        }
       }
     },
     "/api/jadwal/{id}": {
       "get": {
-        "tags": [
-          "Jadwal"
-        ],
+        "tags": ["Jadwal"],
         "summary": "Detail jadwal",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1,
+              "example": 1
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Berhasil",
@@ -353,183 +308,29 @@
               }
             }
           },
-          "400": {
-            "description": "Data tidak valid"
-          },
-          "401": {
-            "description": "Token tidak valid"
-          },
-          "403": {
-            "description": "Hak akses ditolak"
-          },
-          "500": {
-            "description": "Kesalahan server"
-          }
-        },
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ]
-      }
-    },
-    "/api/keranjang": {
-      "get": {
-        "tags": [
-          "Keranjang"
-        ],
-        "summary": "Melihat keranjang",
-        "responses": {
-          "200": {
-            "description": "Berhasil",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/KeranjangData"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Data tidak valid"
-          },
-          "401": {
-            "description": "Token tidak valid"
-          },
-          "403": {
-            "description": "Hak akses ditolak"
-          },
-          "500": {
-            "description": "Kesalahan server"
-          }
+          "400": {"description": "Data tidak valid"},
+          "401": {"description": "Token tidak valid"},
+          "403": {"description": "Hak akses ditolak"},
+          "500": {"description": "Kesalahan server"}
         }
-      },
-      "post": {
-        "tags": [
-          "Keranjang"
-        ],
-        "summary": "Menambahkan layanan",
-        "responses": {
-          "201": {
-            "description": "Berhasil",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/KeranjangCreated"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Data tidak valid"
-          },
-          "401": {
-            "description": "Token tidak valid"
-          },
-          "403": {
-            "description": "Hak akses ditolak"
-          },
-          "500": {
-            "description": "Kesalahan server"
-          }
-        },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/KeranjangInput"
-              }
-            }
-          }
-        }
-      },
-      "delete": {
-        "tags": [
-          "Keranjang"
-        ],
-        "summary": "Mengosongkan keranjang",
-        "responses": {
-          "200": {
-            "description": "Berhasil",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Message"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Data tidak valid"
-          },
-          "401": {
-            "description": "Token tidak valid"
-          },
-          "403": {
-            "description": "Hak akses ditolak"
-          },
-          "500": {
-            "description": "Kesalahan server"
-          }
-        }
-      }
-    },
-    "/api/keranjang/{id}": {
-      "delete": {
-        "tags": [
-          "Keranjang"
-        ],
-        "summary": "Menghapus layanan",
-        "responses": {
-          "200": {
-            "description": "Berhasil",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Message"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Data tidak valid"
-          },
-          "401": {
-            "description": "Token tidak valid"
-          },
-          "403": {
-            "description": "Hak akses ditolak"
-          },
-          "500": {
-            "description": "Kesalahan server"
-          }
-        },
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ]
       }
     },
     "/api/pemesanan": {
       "get": {
-        "tags": [
-          "Pemesanan"
-        ],
+        "tags": ["Pemesanan"],
         "summary": "Melihat daftar pemesanan",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "description": "Cari ID, kode pemesanan, atau status milik pengguna.",
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Berhasil",
@@ -541,25 +342,31 @@
               }
             }
           },
-          "400": {
-            "description": "Data tidak valid"
-          },
-          "401": {
-            "description": "Token tidak valid"
-          },
-          "403": {
-            "description": "Hak akses ditolak"
-          },
-          "500": {
-            "description": "Kesalahan server"
-          }
+          "400": {"description": "Data tidak valid"},
+          "401": {"description": "Token tidak valid"},
+          "403": {"description": "Hak akses ditolak"},
+          "500": {"description": "Kesalahan server"}
         }
       },
       "post": {
-        "tags": [
-          "Pemesanan"
-        ],
+        "tags": ["Pemesanan"],
         "summary": "Membuat pemesanan",
+        "description": "Isi id_layanan, id_jadwal, dan jumlah (opsional, default 1). Pemesanan langsung dengan satu kuota per pesanan.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PemesananInput"
+              },
+              "example": {
+                "id_layanan": 1,
+                "id_jadwal": 1,
+                "jumlah": 2
+              }
+            }
+          }
+        },
         "responses": {
           "201": {
             "description": "Berhasil",
@@ -571,37 +378,30 @@
               }
             }
           },
-          "400": {
-            "description": "Data tidak valid"
-          },
-          "401": {
-            "description": "Token tidak valid"
-          },
-          "403": {
-            "description": "Hak akses ditolak"
-          },
-          "500": {
-            "description": "Kesalahan server"
-          }
-        },
-        "requestBody": {
-          "required": false,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PemesananInput"
-              }
-            }
-          }
+          "400": {"description": "Data tidak valid"},
+          "401": {"description": "Token tidak valid"},
+          "403": {"description": "Hak akses ditolak"},
+          "500": {"description": "Kesalahan server"}
         }
       }
     },
     "/api/pemesanan/{id}": {
       "get": {
-        "tags": [
-          "Pemesanan"
-        ],
+        "tags": ["Pemesanan"],
         "summary": "Detail pemesanan",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1,
+              "example": 1
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Berhasil",
@@ -613,36 +413,42 @@
               }
             }
           },
-          "400": {
-            "description": "Data tidak valid"
-          },
-          "401": {
-            "description": "Token tidak valid"
-          },
-          "403": {
-            "description": "Hak akses ditolak"
-          },
-          "500": {
-            "description": "Kesalahan server"
-          }
-        },
+          "400": {"description": "Data tidak valid"},
+          "401": {"description": "Token tidak valid"},
+          "403": {"description": "Hak akses ditolak"},
+          "500": {"description": "Kesalahan server"}
+        }
+      },
+      "put": {
+        "tags": ["Pemesanan"],
+        "summary": "Mengubah pemesanan",
+        "description": "Ubah jumlah sebuah detail dengan id_detail dan jumlah. Jika hanya satu detail, id_detail opsional. Harga satuan tersimpan dan total dihitung ulang. Perubahan layanan/jadwal lama tetap tersedia.",
         "parameters": [
           {
             "name": "id",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1,
+              "example": 1
             }
           }
-        ]
-      },
-      "put": {
-        "tags": [
-          "Pemesanan"
         ],
-        "summary": "Mengubah pemesanan",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PemesananEdit"
+              },
+              "example": {
+                "jumlah": 3
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Berhasil",
@@ -654,48 +460,57 @@
               }
             }
           },
-          "400": {
-            "description": "Data tidak valid"
-          },
-          "401": {
-            "description": "Token tidak valid"
-          },
-          "403": {
-            "description": "Hak akses ditolak"
-          },
-          "500": {
-            "description": "Kesalahan server"
-          }
-        },
+          "400": {"description": "Data tidak valid"},
+          "401": {"description": "Token tidak valid"},
+          "403": {"description": "Hak akses ditolak"},
+          "500": {"description": "Kesalahan server"}
+        }
+      },
+      "delete": {
+        "tags": ["Pemesanan"],
+        "summary": "Hapus permanen pesanan Menunggu",
+        "description": "Hanya pesanan sendiri berstatus Menunggu. Detail ikut dihapus; kuota dikembalikan dalam transaksi.",
         "parameters": [
           {
             "name": "id",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "integer",
+              "minimum": 1,
+              "format": "int32",
+              "example": 1
             }
           }
         ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PemesananEdit"
-              }
-            }
-          }
+        "responses": {
+          "200": {"description": "Berhasil"},
+          "400": {"description": "Data tidak valid"},
+          "401": {"description": "Autentikasi tidak valid"},
+          "403": {"description": "Akses ditolak"},
+          "404": {"description": "Pesanan tidak ditemukan"},
+          "409": {"description": "Status tidak mengizinkan penghapusan"},
+          "500": {"description": "Kesalahan server"}
         }
       }
     },
     "/api/pemesanan/{id}/batal": {
       "patch": {
-        "tags": [
-          "Pemesanan"
-        ],
+        "tags": ["Pemesanan"],
         "summary": "Membatalkan pemesanan",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1,
+              "example": 1
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Berhasil",
@@ -707,38 +522,27 @@
               }
             }
           },
-          "400": {
-            "description": "Data tidak valid"
-          },
-          "401": {
-            "description": "Token tidak valid"
-          },
-          "403": {
-            "description": "Hak akses ditolak"
-          },
-          "500": {
-            "description": "Kesalahan server"
-          }
-        },
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ]
+          "400": {"description": "Data tidak valid"},
+          "401": {"description": "Token tidak valid"},
+          "403": {"description": "Hak akses ditolak"},
+          "500": {"description": "Kesalahan server"}
+        }
       }
     },
     "/api/status/{kode}": {
       "get": {
-        "tags": [
-          "Pemesanan"
-        ],
+        "tags": ["Pemesanan"],
         "summary": "Mencari status pemesanan",
+        "parameters": [
+          {
+            "name": "kode",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Berhasil",
@@ -750,36 +554,16 @@
               }
             }
           },
-          "400": {
-            "description": "Data tidak valid"
-          },
-          "401": {
-            "description": "Token tidak valid"
-          },
-          "403": {
-            "description": "Hak akses ditolak"
-          },
-          "500": {
-            "description": "Kesalahan server"
-          }
-        },
-        "parameters": [
-          {
-            "name": "kode",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ]
+          "400": {"description": "Data tidak valid"},
+          "401": {"description": "Token tidak valid"},
+          "403": {"description": "Hak akses ditolak"},
+          "500": {"description": "Kesalahan server"}
+        }
       }
     },
     "/api/riwayat": {
       "get": {
-        "tags": [
-          "Pemesanan"
-        ],
+        "tags": ["Pemesanan"],
         "summary": "Melihat riwayat pemesanan",
         "responses": {
           "200": {
@@ -792,18 +576,232 @@
               }
             }
           },
-          "400": {
-            "description": "Data tidak valid"
-          },
-          "401": {
-            "description": "Token tidak valid"
-          },
-          "403": {
-            "description": "Hak akses ditolak"
-          },
-          "500": {
-            "description": "Kesalahan server"
+          "400": {"description": "Data tidak valid"},
+          "401": {"description": "Token tidak valid"},
+          "403": {"description": "Hak akses ditolak"},
+          "500": {"description": "Kesalahan server"}
+        }
+      }
+    },
+    "/api/keys": {
+      "post": {
+        "tags": ["API Key"],
+        "summary": "Generate API Key",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nama": {
+                    "type": "string",
+                    "maxLength": 60
+                  }
+                }
+              },
+              "example": {
+                "nama": "Demo MahkotaSalon"
+              }
+            }
           }
+        },
+        "responses": {
+          "201": {
+            "description": "API Key dibuat. api_key asli hanya muncul sekali.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id_key": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "format": "int32",
+                          "example": 1
+                        },
+                        "nama": {"type": "string"},
+                        "key_prefix": {"type": "string"},
+                        "api_key": {
+                          "type": "string",
+                          "description": "Simpan secara pribadi"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {"description": "Data tidak valid"},
+          "401": {"description": "Autentikasi tidak valid"},
+          "403": {"description": "Akses ditolak"},
+          "429": {"description": "Batas pembuatan key"},
+          "500": {"description": "Kesalahan server"}
+        }
+      },
+      "get": {
+        "tags": ["API Key"],
+        "summary": "Daftar API Key sendiri (tanpa secret)",
+        "responses": {
+          "200": {"description": "Berhasil"},
+          "400": {"description": "Data tidak valid"},
+          "401": {"description": "Autentikasi tidak valid"},
+          "403": {"description": "Akses ditolak"},
+          "500": {"description": "Kesalahan server"}
+        }
+      }
+    },
+    "/api/keys/{id}": {
+      "delete": {
+        "tags": ["API Key"],
+        "summary": "Cabut API Key sendiri",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "format": "int32",
+              "example": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {"description": "Berhasil"},
+          "400": {"description": "Data tidak valid"},
+          "401": {"description": "Autentikasi tidak valid"},
+          "403": {"description": "Akses ditolak"},
+          "404": {"description": "Key tidak ditemukan"},
+          "500": {"description": "Kesalahan server"}
+        }
+      }
+    },
+    "/api/v1/layanan": {
+      "get": {
+        "tags": ["Data API"],
+        "summary": "Data katalog salon",
+        "security": [
+          {
+            "salonApiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Data aktual dari Supabase",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Layanan"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {"description": "Data tidak valid"},
+          "401": {"description": "Autentikasi tidak valid"},
+          "403": {"description": "Akses ditolak"},
+          "500": {"description": "Kesalahan server"}
+        }
+      }
+    },
+    "/api/v1/jadwal": {
+      "get": {
+        "tags": ["Data API"],
+        "summary": "Data jadwal salon",
+        "security": [
+          {
+            "salonApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "tanggal",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Data aktual dari Supabase",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Jadwal"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {"description": "Data tidak valid"},
+          "401": {"description": "Autentikasi tidak valid"},
+          "403": {"description": "Akses ditolak"},
+          "500": {"description": "Kesalahan server"}
+        }
+      }
+    },
+    "/api/chatbot": {
+      "post": {
+        "tags": ["Chatbot"],
+        "summary": "Tanya AI berbasis REST API salon",
+        "description": "JWT dan API Key milik user yang sama diperlukan. Server mengambil katalog dan jadwal melalui REST API sebelum mengirim konteks ke OpenRouter.",
+        "security": [
+          {
+            "bearerAuth": [],
+            "salonApiKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "pertanyaan": {
+                    "type": "string",
+                    "maxLength": 500
+                  }
+                },
+                "required": ["pertanyaan"]
+              },
+              "example": {
+                "pertanyaan": "Berapa harga Hair Spa?"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {"description": "Berhasil"},
+          "400": {"description": "Data tidak valid"},
+          "401": {"description": "Autentikasi tidak valid"},
+          "403": {"description": "Akses ditolak"},
+          "429": {"description": "Batas chat"},
+          "500": {"description": "Kesalahan server"},
+          "502": {"description": "API data/AI gagal"},
+          "503": {"description": "AI belum dikonfigurasi"}
         }
       }
     }
@@ -814,61 +812,48 @@
         "type": "http",
         "scheme": "bearer",
         "bearerFormat": "JWT"
+      },
+      "salonApiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key",
+        "description": "Key MahkotaSalon hasil POST /api/keys. Bukan key OpenRouter."
       }
     },
     "schemas": {
       "Message": {
         "type": "object",
         "properties": {
-          "message": {
-            "type": "string"
-          }
-        },
-        "required": []
+          "message": {"type": "string"}
+        }
       },
       "Health": {
         "type": "object",
         "properties": {
-          "status": {
-            "type": "string"
-          },
-          "message": {
-            "type": "string"
-          },
-          "database": {
-            "type": "string"
-          }
-        },
-        "required": []
+          "status": {"type": "string"},
+          "message": {"type": "string"},
+          "database": {"type": "string"}
+        }
       },
       "User": {
         "type": "object",
         "properties": {
           "id": {
-            "type": "string",
-            "format": "uuid"
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "example": 1
           },
-          "nama": {
-            "type": "string"
-          },
-          "username": {
-            "type": "string"
-          },
-          "email": {
-            "type": "string"
-          }
-        },
-        "required": []
+          "nama": {"type": "string"},
+          "username": {"type": "string"},
+          "email": {"type": "string"}
+        }
       },
       "Register": {
         "type": "object",
         "properties": {
-          "nama_lengkap": {
-            "type": "string"
-          },
-          "username": {
-            "type": "string"
-          },
+          "nama_lengkap": {"type": "string"},
+          "username": {"type": "string"},
           "email": {
             "type": "string",
             "format": "email"
@@ -877,9 +862,7 @@
             "type": "string",
             "format": "password"
           },
-          "no_telepon": {
-            "type": "string"
-          }
+          "no_telepon": {"type": "string"}
         },
         "required": [
           "nama_lengkap",
@@ -890,14 +873,11 @@
       "RegisterResponse": {
         "type": "object",
         "properties": {
-          "message": {
-            "type": "string"
-          },
+          "message": {"type": "string"},
           "user": {
             "$ref": "#/components/schemas/User"
           }
-        },
-        "required": []
+        }
       },
       "Login": {
         "type": "object",
@@ -911,237 +891,122 @@
             "format": "password"
           }
         },
-        "required": [
-          "email",
-          "password"
-        ]
+        "required": ["email", "password"]
       },
       "Refresh": {
         "type": "object",
         "properties": {
-          "refresh_token": {
-            "type": "string"
-          }
+          "refresh_token": {"type": "string"}
         },
-        "required": [
-          "refresh_token"
-        ]
+        "required": ["refresh_token"]
       },
       "Tokens": {
         "type": "object",
         "properties": {
-          "message": {
-            "type": "string"
-          },
-          "access_token": {
-            "type": "string"
-          },
-          "refresh_token": {
-            "type": "string"
-          },
+          "message": {"type": "string"},
+          "access_token": {"type": "string"},
+          "refresh_token": {"type": "string"},
           "user": {
             "$ref": "#/components/schemas/User"
           }
-        },
-        "required": []
+        }
       },
       "Layanan": {
         "type": "object",
         "properties": {
           "id_layanan": {
-            "type": "string",
-            "format": "uuid"
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "example": 1
           },
-          "nama_layanan": {
-            "type": "string"
-          },
-          "deskripsi": {
-            "type": "string"
-          },
-          "harga": {
-            "type": "string"
-          },
-          "durasi_menit": {
-            "type": "integer"
-          },
-          "gambar": {
-            "type": "string"
-          }
-        },
-        "required": []
+          "nama_layanan": {"type": "string"},
+          "deskripsi": {"type": "string"},
+          "harga": {"type": "string"},
+          "durasi_menit": {"type": "integer"},
+          "gambar": {"type": "string"}
+        }
       },
       "Jadwal": {
         "type": "object",
         "properties": {
           "id_jadwal": {
-            "type": "string",
-            "format": "uuid"
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "example": 1
           },
           "tanggal": {
             "type": "string",
             "format": "date"
           },
-          "jam_mulai": {
-            "type": "string"
-          },
-          "jam_selesai": {
-            "type": "string"
-          },
-          "kuota": {
-            "type": "integer"
-          },
-          "tersedia": {
-            "type": "boolean"
-          }
-        },
-        "required": []
-      },
-      "KeranjangInput": {
-        "type": "object",
-        "properties": {
-          "id_layanan": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "id_jadwal": {
-            "type": "string",
-            "format": "uuid"
-          }
-        },
-        "required": [
-          "id_layanan",
-          "id_jadwal"
-        ]
-      },
-      "KeranjangItem": {
-        "type": "object",
-        "properties": {
-          "id_keranjang": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "id_user": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "id_layanan": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "id_jadwal": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "nama_layanan": {
-            "type": "string"
-          },
-          "harga": {
-            "type": "string"
-          },
-          "tanggal": {
-            "type": "string"
-          },
-          "jam_mulai": {
-            "type": "string"
-          },
-          "jam_selesai": {
-            "type": "string"
-          }
-        },
-        "required": []
-      },
-      "KeranjangData": {
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/KeranjangItem"
-            }
-          },
-          "jumlah_layanan": {
-            "type": "integer"
-          },
-          "total_harga": {
-            "type": "number"
-          }
-        },
-        "required": []
-      },
-      "KeranjangCreated": {
-        "type": "object",
-        "properties": {
-          "message": {
-            "type": "string"
-          },
-          "data": {
-            "$ref": "#/components/schemas/KeranjangItem"
-          }
-        },
-        "required": []
+          "jam_mulai": {"type": "string"},
+          "jam_selesai": {"type": "string"},
+          "kuota": {"type": "integer"},
+          "tersedia": {"type": "boolean"}
+        }
       },
       "Pemesanan": {
         "type": "object",
         "properties": {
           "id_pemesanan": {
-            "type": "string",
-            "format": "uuid"
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "example": 1
           },
           "id_user": {
-            "type": "string",
-            "format": "uuid"
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "example": 1
           },
           "id_jadwal": {
-            "type": "string",
-            "format": "uuid"
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "example": 1
           },
-          "kode_pemesanan": {
-            "type": "string"
-          },
-          "status": {
-            "type": "string"
-          },
-          "total_harga": {
-            "type": "string"
-          },
-          "catatan": {
-            "type": "string"
-          },
-          "tanggal": {
-            "type": "string"
-          },
-          "jam_mulai": {
-            "type": "string"
-          },
-          "jam_selesai": {
-            "type": "string"
-          }
-        },
-        "required": []
+          "kode_pemesanan": {"type": "string"},
+          "status": {"type": "string"},
+          "total_harga": {"type": "string"},
+          "catatan": {"type": "string"},
+          "tanggal": {"type": "string"},
+          "jam_mulai": {"type": "string"},
+          "jam_selesai": {"type": "string"}
+        }
       },
       "DetailPemesanan": {
         "type": "object",
         "properties": {
           "id_detail": {
-            "type": "string",
-            "format": "uuid"
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "example": 1
           },
           "id_pemesanan": {
-            "type": "string",
-            "format": "uuid"
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "example": 1
           },
           "id_layanan": {
-            "type": "string",
-            "format": "uuid"
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "example": 1
           },
-          "nama_layanan": {
-            "type": "string"
-          },
-          "harga": {
-            "type": "string"
+          "nama_layanan": {"type": "string"},
+          "harga": {"type": "string"},
+          "jumlah": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20,
+            "example": 2
           }
         },
-        "required": []
+        "required": ["jumlah"]
       },
       "PemesananDetail": {
         "allOf": [
@@ -1157,69 +1022,93 @@
                   "$ref": "#/components/schemas/DetailPemesanan"
                 }
               }
-            },
-            "required": []
+            }
           }
         ]
       },
       "PemesananInput": {
         "type": "object",
         "properties": {
-          "catatan": {
-            "type": "string"
+          "catatan": {"type": "string"},
+          "id_layanan": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int32",
+            "example": 1
+          },
+          "id_jadwal": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int32",
+            "example": 1
+          },
+          "jumlah": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20,
+            "example": 2,
+            "default": 1
           }
         },
-        "required": []
+        "required": [
+          "id_layanan",
+          "id_jadwal"
+        ]
       },
       "PemesananEdit": {
         "type": "object",
         "properties": {
           "id_jadwal": {
-            "type": "string",
-            "format": "uuid"
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "example": 1
           },
           "id_layanan": {
             "type": "array",
             "items": {
-              "type": "string",
-              "format": "uuid"
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1,
+              "example": 1
             }
           },
-          "catatan": {
-            "type": "string"
+          "catatan": {"type": "string"},
+          "id_detail": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int32",
+            "example": 1
+          },
+          "jumlah": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20,
+            "example": 2
           }
-        },
-        "required": []
+        }
       },
       "PemesananCreated": {
         "type": "object",
         "properties": {
-          "message": {
-            "type": "string"
-          },
-          "jumlah_pemesanan": {
-            "type": "integer"
-          },
+          "message": {"type": "string"},
+          "jumlah_pemesanan": {"type": "integer"},
           "data": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Pemesanan"
             }
           }
-        },
-        "required": []
+        }
       },
       "PemesananUpdated": {
         "type": "object",
         "properties": {
-          "message": {
-            "type": "string"
-          },
+          "message": {"type": "string"},
           "data": {
             "$ref": "#/components/schemas/Pemesanan"
           }
-        },
-        "required": []
+        }
       },
       "LayananList": {
         "type": "array",

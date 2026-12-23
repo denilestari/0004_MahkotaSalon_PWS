@@ -48,7 +48,7 @@ async function kunciJadwal(client, ids) {
                  AT TIME ZONE 'Asia/Jakarta')
                 AS belum_lewat
          FROM jadwal
-         WHERE id_jadwal = ANY($1::uuid[])
+         WHERE id_jadwal = ANY($1::integer[])
          ORDER BY id_jadwal
          FOR UPDATE`,
         [ids]
@@ -135,12 +135,13 @@ async function tambahDetail(
     for (const item of items) {
         await client.query(
             `INSERT INTO detail_pemesanan
-             (id_pemesanan, id_layanan, harga)
-             VALUES ($1, $2, $3)`,
+             (id_pemesanan, id_layanan, harga, jumlah)
+             VALUES ($1, $2, $3, $4)`,
             [
                 idPemesanan,
                 item.id_layanan,
-                item.harga
+                item.harga,
+                item.jumlah ?? 1
             ]
         );
     }
@@ -149,7 +150,7 @@ async function tambahDetail(
 function hitungTotal(items) {
     const totalSen = items.reduce(
         (total, item) =>
-            total + Math.round(Number(item.harga) * 100),
+            total + Math.round(Number(item.harga) * 100) * (item.jumlah ?? 1),
         0
     );
 
@@ -159,123 +160,41 @@ function hitungTotal(items) {
 const pemesananService = {
 
     async create(idUser, data = {}) {
-        return transaksi(idUser, async (client) => {
-
+        if (!Number.isInteger(data.id_layanan) || data.id_layanan < 1 ||
+            !Number.isInteger(data.id_jadwal) || data.id_jadwal < 1 ||
+            !Number.isInteger(data.jumlah ?? 1) || (data.jumlah ?? 1) < 1 || (data.jumlah ?? 1) > 20) {
+            gagal('ID layanan, ID jadwal, dan jumlah 1–20 harus valid');
+        }
+        return transaksi(idUser, async client => {
             const result = await client.query(
-                `SELECT k.id_keranjang,
-                        k.id_jadwal,
-                        l.id_layanan,
-                        l.harga
-                 FROM keranjang k
-                 JOIN layanan l
-                    ON k.id_layanan = l.id_layanan
-                 WHERE k.id_user = $1
-                 FOR UPDATE OF k`,
-                [idUser]
+                'SELECT id_layanan,harga FROM layanan WHERE id_layanan=$1',
+                [data.id_layanan]
             );
-
-            const items = result.rows;
-
-            if (items.length === 0) {
-                gagal('Keranjang masih kosong');
-            }
-
-            const kelompok = new Map();
-
-            for (const item of items) {
-
-                if (!item.id_jadwal) {
-                    gagal(
-                        'Semua layanan harus memiliki jadwal'
-                    );
-                }
-
-                if (!kelompok.has(item.id_jadwal)) {
-                    kelompok.set(item.id_jadwal, []);
-                }
-
-                kelompok.get(item.id_jadwal).push(item);
-            }
-
-            const idsJadwal = [...kelompok.keys()].sort();
-
-            const jadwalMap = await kunciJadwal(
-                client,
-                idsJadwal
+            if (!result.rows[0]) gagal('Layanan tidak ditemukan',404);
+            const slots = await kunciJadwal(client,[data.id_jadwal]);
+            validasiJadwal(slots.get(data.id_jadwal));
+            const item = {...result.rows[0], jumlah:data.jumlah ?? 1};
+            const kode = 'MKS-' + crypto.randomBytes(6).toString('hex').toUpperCase();
+            const created = await client.query(
+                `INSERT INTO pemesanan
+                (kode_pemesanan,id_user,id_jadwal,status,total_harga,catatan)
+                VALUES ($1,$2,$3,'Menunggu',$4,$5) RETURNING *`,
+                [kode,idUser,data.id_jadwal,hitungTotal([item]),data.catatan ?? null]
             );
-
-            // Periksa semua jadwal sebelum membuat pesanan.
-            for (const idJadwal of idsJadwal) {
-                validasiJadwal(jadwalMap.get(idJadwal));
-            }
-
-            const daftarPesanan = [];
-
-            for (const idJadwal of idsJadwal) {
-
-                const layanan = kelompok.get(idJadwal);
-
-                const totalHarga = hitungTotal(layanan);
-
-                const kode = 'MKS-' +
-                    crypto.randomBytes(6)
-                        .toString('hex')
-                        .toUpperCase();
-
-                const pesananResult = await client.query(
-                    `INSERT INTO pemesanan
-                     (kode_pemesanan,
-                      id_user,
-                      id_jadwal,
-                      status,
-                      total_harga,
-                      catatan)
-                     VALUES ($1, $2, $3, $4, $5, $6)
-                     RETURNING *`,
-                    [
-                        kode,
-                        idUser,
-                        idJadwal,
-                        'Menunggu',
-                        totalHarga,
-                        data.catatan ?? null
-                    ]
-                );
-
-                const pesanan = pesananResult.rows[0];
-
-                await tambahDetail(
-                    client,
-                    pesanan.id_pemesanan,
-                    layanan
-                );
-
-                await kurangiKuota(client, idJadwal);
-
-                daftarPesanan.push(pesanan);
-            }
-
-            // Keranjang dihapus hanya jika semua pesanan berhasil.
-            await client.query(
-                `DELETE FROM keranjang
-                 WHERE id_user = $1
-                 AND id_keranjang = ANY($2::uuid[])`,
-                [
-                    idUser,
-                    items.map(item => item.id_keranjang)
-                ]
-            );
-
-            return {
-                message: 'Pemesanan berhasil dibuat',
-                jumlah_pemesanan: daftarPesanan.length,
-                data: daftarPesanan
-            };
+            const order = created.rows[0];
+            await tambahDetail(client,order.id_pemesanan,[item]);
+            await kurangiKuota(client,data.id_jadwal);
+            return {message:'Pemesanan berhasil dibuat',jumlah_pemesanan:1,data:[order]};
         });
     },
 
-    async getAll(idUser) {
-        return Pemesanan.findAll(idUser);
+    async getAll(idUser, search) {
+        const rows = await Pemesanan.findAll(idUser);
+        const q = typeof search === 'string' ? search.trim().toLowerCase() : '';
+        if (!q) return rows;
+        return rows.filter(row => String(row.id_pemesanan).includes(q) ||
+            String(row.kode_pemesanan).toLowerCase().includes(q) ||
+            String(row.status).toLowerCase().includes(q));
     },
 
     async getById(idUser, idPemesanan) {
@@ -364,7 +283,7 @@ const pemesananService = {
                 const layananResult = await client.query(
                     `SELECT id_layanan, harga
                      FROM layanan
-                     WHERE id_layanan = ANY($1::uuid[])`,
+                     WHERE id_layanan = ANY($1::integer[])`,
                     [data.id_layanan]
                 );
 
@@ -380,6 +299,11 @@ const pemesananService = {
                     );
                 }
 
+                const sebelumnya = await client.query(
+                    'SELECT id_layanan,jumlah FROM detail_pemesanan WHERE id_pemesanan=$1',
+                    [idPemesanan]);
+                const counts = new Map(sebelumnya.rows.map(x=>[x.id_layanan,x.jumlah]));
+                layanan.forEach(x=>{x.jumlah=counts.get(x.id_layanan) ?? 1;});
                 totalHarga = hitungTotal(layanan);
 
                 await client.query(
@@ -395,7 +319,23 @@ const pemesananService = {
                 );
             }
 
-            // Kuota hanya berubah jika jadwal berubah.
+            // Perubahan jumlah per detail memakai harga satuan yang tersimpan.
+            if (data.jumlah !== undefined) {
+                const details = await client.query(
+                    'SELECT id_detail,harga,jumlah FROM detail_pemesanan WHERE id_pemesanan=$1 FOR UPDATE',
+                    [idPemesanan]);
+                if (data.id_detail === undefined && details.rows.length !== 1)
+                    gagal('Pilih ID detail untuk pesanan dengan beberapa layanan');
+                const item = data.id_detail === undefined ? details.rows[0] :
+                    details.rows.find(x=>x.id_detail === data.id_detail);
+                if (!item) gagal('Detail pesanan tidak ditemukan',404);
+                await client.query('UPDATE detail_pemesanan SET jumlah=$1 WHERE id_detail=$2 AND id_pemesanan=$3',
+                    [data.jumlah,item.id_detail,idPemesanan]);
+                item.jumlah=data.jumlah;
+                totalHarga=hitungTotal(details.rows);
+            }
+
+            // Kuota hanya berubah jika jadwal berubah (satu kuota per pemesanan).
             if (jadwalBerubah) {
 
                 await kurangiKuota(
@@ -436,6 +376,17 @@ const pemesananService = {
                 message: 'Pemesanan berhasil diubah',
                 data: result.rows[0]
             };
+        });
+    },
+
+    async remove(idUser,idPemesanan) {
+        return transaksi(idUser,async client=>{
+            // ambilPesanan memastikan kepemilikan dan status Menunggu, lalu mengunci baris.
+            const pesanan = await ambilPesanan(client,idUser,idPemesanan);
+            await client.query('DELETE FROM detail_pemesanan WHERE id_pemesanan=$1',[idPemesanan]);
+            await client.query('DELETE FROM pemesanan WHERE id_pemesanan=$1 AND id_user=$2',[idPemesanan,idUser]);
+            await kembalikanKuota(client,pesanan.id_jadwal);
+            return {message:'Pemesanan berhasil dihapus dan kuota dikembalikan'};
         });
     },
 

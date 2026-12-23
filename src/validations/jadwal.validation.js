@@ -1,17 +1,18 @@
 const {
-    isUUID,
+    isId,
     isTanggalValid
 } = require('./validation');
 
 const jadwalIdValidation = (req, res, next) => {
     const { id } = req.params;
 
-    if (!isUUID(id)) {
+    if (!isId(id)) {
         return res.status(400).json({
             message: 'ID jadwal tidak valid'
         });
     }
 
+    req.params.id = Number(id);
     next();
 };
 

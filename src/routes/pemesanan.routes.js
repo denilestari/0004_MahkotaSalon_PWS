@@ -11,7 +11,8 @@ const requireRole =
     require('../middlewares/role.middleware');
 
 const {
-    pemesananValidation,
+    createPemesananValidation,
+    cariPemesananValidation,
     editPemesananValidation,
     idPemesananValidation
 } = require('../validations/pemesanan.validation');
@@ -23,12 +24,13 @@ router.use(
 
 router.get(
     '/',
+    cariPemesananValidation,
     pemesananController.getAll
 );
 
 router.post(
     '/',
-    pemesananValidation,
+    createPemesananValidation,
     pemesananController.create
 );
 
@@ -44,6 +46,8 @@ router.put(
     editPemesananValidation,
     pemesananController.update
 );
+
+router.delete('/:id', idPemesananValidation, pemesananController.remove);
 
 router.patch(
     '/:id/batal',

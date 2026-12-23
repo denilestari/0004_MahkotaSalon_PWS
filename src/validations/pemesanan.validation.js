@@ -1,5 +1,5 @@
 const {
-    isUUID,
+    isId,
     isKodePemesanan
 } = require('./validation');
 
@@ -32,6 +32,31 @@ const pemesananValidation = (req, res, next) => {
     next();
 };
 
+
+const jumlahValid = value => isId(value) && Number(value) <= 20;
+
+// POST pemesanan langsung: layanan dan jadwal wajib, jumlah default 1.
+const createPemesananValidation = (req, res, next) => {
+    const body = req.body ?? {};
+    if (typeof body !== 'object' || Array.isArray(body))
+        return res.status(400).json({message:'Format data tidak valid'});
+    if (!isId(body.id_jadwal) || !isId(body.id_layanan) ||
+        !jumlahValid(body.jumlah ?? 1))
+        return res.status(400).json({message:'ID layanan, ID jadwal, dan jumlah 1–20 harus valid'});
+    body.id_jadwal = Number(body.id_jadwal);
+    body.id_layanan = Number(body.id_layanan);
+    body.jumlah = Number(body.jumlah ?? 1);
+    req.body=body;
+    return pemesananValidation(req,res,next);
+};
+
+const cariPemesananValidation = (req,res,next) => {
+    const search = req.query.search;
+    if (search !== undefined && (typeof search !== 'string' || search.length>100))
+        return res.status(400).json({message:'Pencarian tidak valid'});
+    next();
+};
+
 const editPemesananValidation = (req, res, next) => {
     const body = req.body;
 
@@ -54,16 +79,25 @@ const editPemesananValidation = (req, res, next) => {
     if (
         id_jadwal === undefined &&
         id_layanan === undefined &&
-        catatan === undefined
+        catatan === undefined && body.jumlah === undefined
     ) {
         return res.status(400).json({
             message: 'Tidak ada data yang diubah'
         });
     }
 
+    if (body.id_detail !== undefined && (body.jumlah === undefined || !isId(body.id_detail)))
+        return res.status(400).json({message:'ID detail memerlukan jumlah yang valid'});
+    if (body.jumlah !== undefined) {
+        if (!jumlahValid(body.jumlah) || id_layanan !== undefined)
+            return res.status(400).json({message:'Jumlah harus 1–20 dan diubah terpisah dari daftar layanan'});
+        body.jumlah = Number(body.jumlah);
+        if (body.id_detail !== undefined) body.id_detail = Number(body.id_detail);
+    }
+
     if (
         id_jadwal !== undefined &&
-        !isUUID(id_jadwal)
+        !isId(id_jadwal)
     ) {
         return res.status(400).json({
             message: 'ID jadwal tidak valid'
@@ -82,14 +116,14 @@ const editPemesananValidation = (req, res, next) => {
             });
         }
 
-        if (!id_layanan.every(isUUID)) {
+        if (!id_layanan.every(isId)) {
             return res.status(400).json({
                 message: 'ID layanan tidak valid'
             });
         }
 
         body.id_layanan = id_layanan.map(
-            id => id.toLowerCase()
+            id => Number(id)
         );
 
         if (
@@ -103,19 +137,20 @@ const editPemesananValidation = (req, res, next) => {
     }
 
     if (body.id_jadwal !== undefined) {
-        body.id_jadwal = body.id_jadwal.toLowerCase();
+        body.id_jadwal = Number(body.id_jadwal);
     }
 
     return pemesananValidation(req, res, next);
 };
 
 const idPemesananValidation = (req, res, next) => {
-    if (!isUUID(req.params.id)) {
+    if (!isId(req.params.id)) {
         return res.status(400).json({
             message: 'ID pemesanan tidak valid'
         });
     }
 
+    req.params.id = Number(req.params.id);
     next();
 };
 
@@ -131,6 +166,8 @@ const kodePemesananValidation = (req, res, next) => {
 
 module.exports = {
     pemesananValidation,
+    createPemesananValidation,
+    cariPemesananValidation,
     editPemesananValidation,
     idPemesananValidation,
     kodePemesananValidation

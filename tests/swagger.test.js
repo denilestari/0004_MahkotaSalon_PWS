@@ -9,7 +9,7 @@ const app = require('../index');
 const { User, sequelize } = require('../src/models');
 const { pool } = require('../src/config/database');
 
-const uid = '00000000-0000-4000-8000-000000000001';
+const uid = 1;
 
 let server;
 let base;
@@ -43,7 +43,8 @@ test('Swagger UI dapat diakses', async () => {
     const count = Object.values(spec.paths)
         .reduce((n, path) => n + Object.keys(path).length, 0);
 
-    assert.equal(count, 21);
+    assert.equal(count, 24);
+    assert.ok(!Object.keys(spec.paths).some(p=>p.includes("keranjang")));
     assert.equal(Object.keys(sequelize.models).length, 7);
 });
 
@@ -59,10 +60,14 @@ test('Login kosong menghasilkan status 400', async () => {
     assert.equal(response.status, 400);
 });
 
-test('Keranjang tanpa token ditolak', async () => {
-    const response = await fetch(base + '/api/keranjang');
-
+test('Pemesanan tanpa token ditolak', async () => {
+    const response = await fetch(base + '/api/pemesanan');
     assert.equal(response.status, 401);
+});
+
+test('Endpoint lama tidak ada lagi', async () => {
+    const response = await fetch(base + '/api/keranjang');
+    assert.equal(response.status, 404);
 });
 
 test('Role selain pelanggan ditolak', async t => {
@@ -77,7 +82,7 @@ test('Role selain pelanggan ditolak', async t => {
         { expiresIn: '5m' }
     );
 
-    const response = await fetch(base + '/api/keranjang', {
+    const response = await fetch(base + '/api/pemesanan', {
         headers: {
             Authorization: 'Bearer ' + token
         }
@@ -86,7 +91,7 @@ test('Role selain pelanggan ditolak', async t => {
     assert.equal(response.status, 403);
 });
 
-test('Validasi tambah keranjang', async t => {
+test('Validasi pemesanan langsung', async t => {
     t.mock.method(User, 'findById', async () => ({
         id_user: uid,
         email: 'demo@example.com'
@@ -98,7 +103,7 @@ test('Validasi tambah keranjang', async t => {
         { expiresIn: '5m' }
     );
 
-    const response = await fetch(base + '/api/keranjang', {
+    const response = await fetch(base + '/api/pemesanan', {
         method: 'POST',
         headers: {
             Authorization: 'Bearer ' + token,
@@ -108,4 +113,17 @@ test('Validasi tambah keranjang', async t => {
     });
 
     assert.equal(response.status, 400);
+});
+test('Dashboard tersedia, API Key wajib untuk Data API', async () => {
+    const home = await fetch(base+'/');
+    assert.equal(home.status,200);
+    assert.match(await home.text(),/MahkotaSalon Assistant/);
+    const asset=await fetch(base+'/assets/salon.js');
+    assert.equal(asset.status,200);
+    const data=await fetch(base+'/api/v1/layanan');
+    assert.equal(data.status,401);
+    const key=await fetch(base+'/api/keys');
+    assert.equal(key.status,401);
+    const chat=await fetch(base+'/api/chatbot',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pertanyaan:'Hair Spa'})});
+    assert.equal(chat.status,401);
 });

@@ -4,10 +4,15 @@ const {
     refreshValidation
 } = require('./auth.validation');
 
-const isUUID = (value) => {
-    return typeof value === 'string' &&
-        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-            .test(value);
+const isId = (value) => {
+    if (typeof value !== 'number' &&
+        (typeof value !== 'string' || !/^[1-9]\d*$/.test(value))) {
+        return false;
+    }
+
+    const id = Number(value);
+    return Number.isInteger(id) &&
+        id >= 1 && id <= 2147483647;
 };
 
 const isTanggalValid = (value) => {
@@ -33,7 +38,7 @@ module.exports = {
     registerValidation,
     loginValidation,
     refreshValidation,
-    isUUID,
+    isId,
     isTanggalValid,
     isKodePemesanan
 };

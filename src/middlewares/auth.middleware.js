@@ -1,7 +1,7 @@
 const jwt = require('jsonwebtoken');
 
 const { User } = require('../models');
-const { isUUID } = require('../validations/validation');
+const { isId } = require('../validations/validation');
 
 const authMiddleware = async (req, res, next) => {
     const authHeader = req.headers.authorization;
@@ -31,7 +31,7 @@ const authMiddleware = async (req, res, next) => {
 
         if (
             typeof decoded !== 'object' ||
-            !isUUID(decoded.id) ||
+            !isId(decoded.id) ||
             typeof decoded.exp !== 'number'
         ) {
             return res.status(401).json({
@@ -48,7 +48,7 @@ const authMiddleware = async (req, res, next) => {
     }
 
     try {
-        const user = await User.findById(decoded.id);
+        const user = await User.findById(Number(decoded.id));
 
         if (!user) {
             return res.status(401).json({
