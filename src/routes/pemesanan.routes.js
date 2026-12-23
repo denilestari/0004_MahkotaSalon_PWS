@@ -49,10 +49,6 @@ router.put(
 
 router.delete('/:id', idPemesananValidation, pemesananController.remove);
 
-router.patch(
-    '/:id/batal',
-    idPemesananValidation,
-    pemesananController.cancel
-);
+
 
 module.exports = router;

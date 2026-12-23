@@ -129,25 +129,6 @@ const pemesananController = {
         } catch(error) {
             return handleError(res,error,'Gagal menghapus pemesanan');
         }
-    },
-
-    async cancel(req, res) {
-        try {
-            const result =
-                await pemesananService.cancel(
-                    req.user.id,
-                    req.params.id
-                );
-
-            return res.status(200).json(result);
-
-        } catch (error) {
-            return handleError(
-                res,
-                error,
-                'Gagal membatalkan pemesanan'
-            );
-        }
     }
 };
 

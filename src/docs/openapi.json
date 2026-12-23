@@ -494,41 +494,9 @@
         }
       }
     },
-    "/api/pemesanan/{id}/batal": {
-      "patch": {
-        "tags": ["Pemesanan"],
-        "summary": "Membatalkan pemesanan",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int32",
-              "minimum": 1,
-              "example": 1
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Berhasil",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Message"
-                }
-              }
-            }
-          },
-          "400": {"description": "Data tidak valid"},
-          "401": {"description": "Token tidak valid"},
-          "403": {"description": "Hak akses ditolak"},
-          "500": {"description": "Kesalahan server"}
-        }
-      }
-    },
+   
+         
+      
     "/api/status/{kode}": {
       "get": {
         "tags": ["Pemesanan"],

@@ -43,7 +43,7 @@ test('Swagger UI dapat diakses', async () => {
     const count = Object.values(spec.paths)
         .reduce((n, path) => n + Object.keys(path).length, 0);
 
-    assert.equal(count, 24);
+    assert.equal(count, 23);
     assert.ok(!Object.keys(spec.paths).some(p=>p.includes("keranjang")));
     assert.equal(Object.keys(sequelize.models).length, 7);
 });

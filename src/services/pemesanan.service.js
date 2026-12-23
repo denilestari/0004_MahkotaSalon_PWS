@@ -119,7 +119,7 @@ async function ambilPesanan(
 
     if (pesanan.status !== 'Menunggu') {
         gagal(
-            'Hanya pesanan Menunggu yang dapat diubah atau dibatalkan',
+            'Hanya pesanan Menunggu yang dapat diubah atau dihapus',
             409
         );
     }
@@ -390,34 +390,5 @@ const pemesananService = {
         });
     },
 
-    async cancel(idUser, idPemesanan) {
-        return transaksi(idUser, async (client) => {
-
-            const pesanan = await ambilPesanan(
-                client,
-                idUser,
-                idPemesanan
-            );
-
-            await client.query(
-                `UPDATE pemesanan
-                 SET status = 'Dibatalkan',
-                     updated_at = NOW()
-                 WHERE id_pemesanan = $1
-                 AND id_user = $2`,
-                [idPemesanan, idUser]
-            );
-
-            await kembalikanKuota(
-                client,
-                pesanan.id_jadwal
-            );
-
-            return {
-                message: 'Pemesanan berhasil dibatalkan'
-            };
-        });
-    }
-};
-
+}
 module.exports = pemesananService;
