@@ -1,3 +1,4 @@
+
 {
   "openapi": "3.0.3",
   "info": {
@@ -28,6 +29,9 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Message"
+                },
+                "example": {
+                  "message": "API MahkotaSalon berjalan"
                 }
               }
             }
@@ -173,6 +177,9 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Message"
+                },
+                "example": {
+                  "message": "Logout berhasil"
                 }
               }
             }
@@ -193,7 +200,8 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "example": "Hair Spa"
             }
           }
         ],
@@ -258,7 +266,8 @@
             "required": false,
             "schema": {
               "type": "string",
-              "format": "date"
+              "format": "date",
+              "example": "2026-12-25"
             }
           }
         ],
@@ -327,7 +336,8 @@
             "description": "Cari ID, kode pemesanan, atau status milik pengguna.",
             "schema": {
               "type": "string",
-              "maxLength": 100
+              "maxLength": 100,
+              "example": "Menunggu"
             }
           }
         ],
@@ -374,6 +384,24 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PemesananCreated"
+                },
+                "example": {
+                  "message": "Pemesanan berhasil dibuat",
+                  "jumlah_pemesanan": 1,
+                  "data": [
+                    {
+                      "id_pemesanan": 1,
+                      "id_user": 1,
+                      "id_jadwal": 1,
+                      "kode_pemesanan": "PMS-001",
+                      "status": "Menunggu",
+                      "total_harga": "150000.00",
+                      "catatan": "Hair Spa",
+                      "tanggal": "2026-12-25",
+                      "jam_mulai": "10:00:00",
+                      "jam_selesai": "11:00:00"
+                    }
+                  ]
                 }
               }
             }
@@ -456,6 +484,21 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PemesananUpdated"
+                },
+                "example": {
+                  "message": "Pemesanan berhasil diperbarui",
+                  "data": {
+                    "id_pemesanan": 1,
+                    "id_user": 1,
+                    "id_jadwal": 1,
+                    "kode_pemesanan": "PMS-001",
+                    "status": "Menunggu",
+                    "total_harga": "225000.00",
+                    "catatan": "Hair Spa",
+                    "tanggal": "2026-12-25",
+                    "jam_mulai": "10:00:00",
+                    "jam_selesai": "11:00:00"
+                  }
                 }
               }
             }
@@ -477,8 +520,8 @@
             "required": true,
             "schema": {
               "type": "integer",
-              "minimum": 1,
               "format": "int32",
+              "minimum": 1,
               "example": 1
             }
           }
@@ -494,9 +537,6 @@
         }
       }
     },
-   
-         
-      
     "/api/status/{kode}": {
       "get": {
         "tags": ["Pemesanan"],
@@ -507,7 +547,8 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "example": "PMS-001"
             }
           }
         ],
@@ -564,7 +605,8 @@
                 "properties": {
                   "nama": {
                     "type": "string",
-                    "maxLength": 60
+                    "maxLength": 60,
+                    "example": "Demo MahkotaSalon"
                   }
                 }
               },
@@ -587,15 +629,22 @@
                       "properties": {
                         "id_key": {
                           "type": "integer",
-                          "minimum": 1,
                           "format": "int32",
+                          "minimum": 1,
                           "example": 1
                         },
-                        "nama": {"type": "string"},
-                        "key_prefix": {"type": "string"},
+                        "nama": {
+                          "type": "string",
+                          "example": "Demo MahkotaSalon"
+                        },
+                        "key_prefix": {
+                          "type": "string",
+                          "example": "ms_demo"
+                        },
                         "api_key": {
                           "type": "string",
-                          "description": "Simpan secara pribadi"
+                          "description": "Simpan secara pribadi",
+                          "example": "CONTOH_API_KEY_BUKAN_KEY_AKTIF"
                         }
                       }
                     }
@@ -634,8 +683,8 @@
             "required": true,
             "schema": {
               "type": "integer",
-              "minimum": 1,
               "format": "int32",
+              "minimum": 1,
               "example": 1
             }
           }
@@ -655,9 +704,7 @@
         "tags": ["Data API"],
         "summary": "Data katalog salon",
         "security": [
-          {
-            "salonApiKey": []
-          }
+          {"salonApiKey": []}
         ],
         "responses": {
           "200": {
@@ -690,9 +737,7 @@
         "tags": ["Data API"],
         "summary": "Data jadwal salon",
         "security": [
-          {
-            "salonApiKey": []
-          }
+          {"salonApiKey": []}
         ],
         "parameters": [
           {
@@ -700,7 +745,8 @@
             "in": "query",
             "schema": {
               "type": "string",
-              "format": "date"
+              "format": "date",
+              "example": "2026-12-25"
             }
           }
         ],
@@ -750,7 +796,8 @@
                 "properties": {
                   "pertanyaan": {
                     "type": "string",
-                    "maxLength": 500
+                    "maxLength": 500,
+                    "example": "Berapa harga Hair Spa?"
                   }
                 },
                 "required": ["pertanyaan"]
@@ -792,15 +839,27 @@
       "Message": {
         "type": "object",
         "properties": {
-          "message": {"type": "string"}
+          "message": {
+            "type": "string",
+            "example": "Permintaan berhasil"
+          }
         }
       },
       "Health": {
         "type": "object",
         "properties": {
-          "status": {"type": "string"},
-          "message": {"type": "string"},
-          "database": {"type": "string"}
+          "status": {
+            "type": "string",
+            "example": "ok"
+          },
+          "message": {
+            "type": "string",
+            "example": "API MahkotaSalon berjalan"
+          },
+          "database": {
+            "type": "string",
+            "example": "connected"
+          }
         }
       },
       "User": {
@@ -812,36 +871,55 @@
             "minimum": 1,
             "example": 1
           },
-          "nama": {"type": "string"},
-          "username": {"type": "string"},
-          "email": {"type": "string"}
+          "nama": {
+            "type": "string",
+            "example": "Deni Lestari"
+          },
+          "username": {
+            "type": "string",
+            "example": "deni_demo"
+          },
+          "email": {
+            "type": "string",
+            "example": "deni@example.com"
+          }
         }
       },
       "Register": {
         "type": "object",
         "properties": {
-          "nama_lengkap": {"type": "string"},
-          "username": {"type": "string"},
+          "nama_lengkap": {
+            "type": "string",
+            "example": "Deni Lestari"
+          },
+          "username": {
+            "type": "string",
+            "example": "deni_demo"
+          },
           "email": {
             "type": "string",
-            "format": "email"
+            "format": "email",
+            "example": "deni@example.com"
           },
           "password": {
             "type": "string",
-            "format": "password"
+            "format": "password",
+            "example": "Demo123!"
           },
-          "no_telepon": {"type": "string"}
+          "no_telepon": {
+            "type": "string",
+            "example": "081234567890"
+          }
         },
-        "required": [
-          "nama_lengkap",
-          "email",
-          "password"
-        ]
+        "required": ["nama_lengkap", "email", "password"]
       },
       "RegisterResponse": {
         "type": "object",
         "properties": {
-          "message": {"type": "string"},
+          "message": {
+            "type": "string",
+            "example": "Registrasi berhasil"
+          },
           "user": {
             "$ref": "#/components/schemas/User"
           }
@@ -852,11 +930,13 @@
         "properties": {
           "email": {
             "type": "string",
-            "format": "email"
+            "format": "email",
+            "example": "deni@example.com"
           },
           "password": {
             "type": "string",
-            "format": "password"
+            "format": "password",
+            "example": "Demo123!"
           }
         },
         "required": ["email", "password"]
@@ -864,16 +944,28 @@
       "Refresh": {
         "type": "object",
         "properties": {
-          "refresh_token": {"type": "string"}
+          "refresh_token": {
+            "type": "string",
+            "example": "CONTOH_REFRESH_TOKEN_GANTI_DENGAN_TOKEN_LOGIN"
+          }
         },
         "required": ["refresh_token"]
       },
       "Tokens": {
         "type": "object",
         "properties": {
-          "message": {"type": "string"},
-          "access_token": {"type": "string"},
-          "refresh_token": {"type": "string"},
+          "message": {
+            "type": "string",
+            "example": "Autentikasi berhasil"
+          },
+          "access_token": {
+            "type": "string",
+            "example": "CONTOH_ACCESS_TOKEN"
+          },
+          "refresh_token": {
+            "type": "string",
+            "example": "CONTOH_REFRESH_TOKEN"
+          },
           "user": {
             "$ref": "#/components/schemas/User"
           }
@@ -888,11 +980,26 @@
             "minimum": 1,
             "example": 1
           },
-          "nama_layanan": {"type": "string"},
-          "deskripsi": {"type": "string"},
-          "harga": {"type": "string"},
-          "durasi_menit": {"type": "integer"},
-          "gambar": {"type": "string"}
+          "nama_layanan": {
+            "type": "string",
+            "example": "Hair Spa"
+          },
+          "deskripsi": {
+            "type": "string",
+            "example": "Perawatan rambut dan kulit kepala"
+          },
+          "harga": {
+            "type": "string",
+            "example": "75000.00"
+          },
+          "durasi_menit": {
+            "type": "integer",
+            "example": 60
+          },
+          "gambar": {
+            "type": "string",
+            "example": "hair-spa.jpg"
+          }
         }
       },
       "Jadwal": {
@@ -906,12 +1013,25 @@
           },
           "tanggal": {
             "type": "string",
-            "format": "date"
+            "format": "date",
+            "example": "2026-12-25"
           },
-          "jam_mulai": {"type": "string"},
-          "jam_selesai": {"type": "string"},
-          "kuota": {"type": "integer"},
-          "tersedia": {"type": "boolean"}
+          "jam_mulai": {
+            "type": "string",
+            "example": "10:00:00"
+          },
+          "jam_selesai": {
+            "type": "string",
+            "example": "11:00:00"
+          },
+          "kuota": {
+            "type": "integer",
+            "example": 5
+          },
+          "tersedia": {
+            "type": "boolean",
+            "example": true
+          }
         }
       },
       "Pemesanan": {
@@ -935,13 +1055,35 @@
             "minimum": 1,
             "example": 1
           },
-          "kode_pemesanan": {"type": "string"},
-          "status": {"type": "string"},
-          "total_harga": {"type": "string"},
-          "catatan": {"type": "string"},
-          "tanggal": {"type": "string"},
-          "jam_mulai": {"type": "string"},
-          "jam_selesai": {"type": "string"}
+          "kode_pemesanan": {
+            "type": "string",
+            "example": "PMS-001"
+          },
+          "status": {
+            "type": "string",
+            "example": "Menunggu"
+          },
+          "total_harga": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "catatan": {
+            "type": "string",
+            "example": "Hair Spa"
+          },
+          "tanggal": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-12-25"
+          },
+          "jam_mulai": {
+            "type": "string",
+            "example": "10:00:00"
+          },
+          "jam_selesai": {
+            "type": "string",
+            "example": "11:00:00"
+          }
         }
       },
       "DetailPemesanan": {
@@ -965,8 +1107,14 @@
             "minimum": 1,
             "example": 1
           },
-          "nama_layanan": {"type": "string"},
-          "harga": {"type": "string"},
+          "nama_layanan": {
+            "type": "string",
+            "example": "Hair Spa"
+          },
+          "harga": {
+            "type": "string",
+            "example": "75000.00"
+          },
           "jumlah": {
             "type": "integer",
             "minimum": 1,
@@ -997,17 +1145,20 @@
       "PemesananInput": {
         "type": "object",
         "properties": {
-          "catatan": {"type": "string"},
+          "catatan": {
+            "type": "string",
+            "example": "Hair Spa"
+          },
           "id_layanan": {
             "type": "integer",
-            "minimum": 1,
             "format": "int32",
+            "minimum": 1,
             "example": 1
           },
           "id_jadwal": {
             "type": "integer",
-            "minimum": 1,
             "format": "int32",
+            "minimum": 1,
             "example": 1
           },
           "jumlah": {
@@ -1018,10 +1169,7 @@
             "default": 1
           }
         },
-        "required": [
-          "id_layanan",
-          "id_jadwal"
-        ]
+        "required": ["id_layanan", "id_jadwal"]
       },
       "PemesananEdit": {
         "type": "object",
@@ -1039,13 +1187,17 @@
               "format": "int32",
               "minimum": 1,
               "example": 1
-            }
+            },
+            "example": [1]
           },
-          "catatan": {"type": "string"},
+          "catatan": {
+            "type": "string",
+            "example": "Hair Spa"
+          },
           "id_detail": {
             "type": "integer",
-            "minimum": 1,
             "format": "int32",
+            "minimum": 1,
             "example": 1
           },
           "jumlah": {
@@ -1059,8 +1211,14 @@
       "PemesananCreated": {
         "type": "object",
         "properties": {
-          "message": {"type": "string"},
-          "jumlah_pemesanan": {"type": "integer"},
+          "message": {
+            "type": "string",
+            "example": "Pemesanan berhasil dibuat"
+          },
+          "jumlah_pemesanan": {
+            "type": "integer",
+            "example": 1
+          },
           "data": {
             "type": "array",
             "items": {
@@ -1072,7 +1230,10 @@
       "PemesananUpdated": {
         "type": "object",
         "properties": {
-          "message": {"type": "string"},
+          "message": {
+            "type": "string",
+            "example": "Pemesanan berhasil diperbarui"
+          },
           "data": {
             "$ref": "#/components/schemas/Pemesanan"
           }
