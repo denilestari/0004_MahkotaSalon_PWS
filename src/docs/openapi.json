@@ -16,6 +16,18 @@
       "bearerAuth": []
     }
   ],
+  "tags": [
+    { "name": "Health" },
+    { "name": "Authentication" },
+    { "name": "Layanan" },
+    { "name": "Jadwal" },
+    { "name": "Pemesanan" },
+    { "name": "API Key" },
+    { "name": "Data API" },
+    { "name": "Chatbot" },
+    { "name": "Cabut API Key" }
+  ],
+ 
   "paths": {
     "/": {
       "get": {
@@ -673,11 +685,11 @@
       }
     },
     "/api/keys/{id}": {
-      "delete": {
-        "tags": ["API Key"],
-        "summary": "Cabut API Key sendiri",
-        "parameters": [
-          {
+  "delete": {
+    "tags": ["Cabut API Key"],
+    "summary": "Cabut API Key sendiri",
+    "parameters": [
+      {
             "name": "id",
             "in": "path",
             "required": true,
