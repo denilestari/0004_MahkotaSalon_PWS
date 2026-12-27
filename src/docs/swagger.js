@@ -31,6 +31,19 @@ router.get('/api-docs', (req, res) => {
             <script>
                 window.onload = function() {
 
+                    // Urutan kategori Swagger
+                    const urutanTag = [
+                        'Health',
+                        'Authentication',
+                        'Layanan',
+                        'Jadwal',
+                        'Pemesanan',
+                        'API Key',
+                        'Data API',
+                        'Chatbot',
+                        'Cabut API Key'
+                    ];
+
                     // Urutan endpoint pemesanan
                     const urutanPemesanan = [
                         'POST /api/pemesanan',
@@ -41,6 +54,12 @@ router.get('/api-docs', (req, res) => {
                         'GET /api/riwayat',
                         'DELETE /api/pemesanan/{id}'
                     ];
+
+                    function posisiTag(tag) {
+                        const posisi = urutanTag.indexOf(tag);
+
+                        return posisi === -1 ? 999 : posisi;
+                    }
 
                     function posisiEndpoint(operation) {
                         const endpoint =
@@ -59,6 +78,9 @@ router.get('/api-docs', (req, res) => {
                         deepLinking: true,
                         persistAuthorization: false,
                         validatorUrl: null,
+
+                        tagsSorter: (a, b) =>
+                            posisiTag(a) - posisiTag(b),
 
                         operationsSorter: (a, b) =>
                             posisiEndpoint(a) - posisiEndpoint(b)
