@@ -393,7 +393,7 @@
                       "id_pemesanan": 1,
                       "id_user": 1,
                       "id_jadwal": 1,
-                      "kode_pemesanan": "PMS-001",
+                      "kode_pemesanan": "MKS-90A9FF722DBF",
                       "status": "Menunggu",
                       "total_harga": "150000.00",
                       "catatan": "Hair Spa",
@@ -491,7 +491,7 @@
                     "id_pemesanan": 1,
                     "id_user": 1,
                     "id_jadwal": 1,
-                    "kode_pemesanan": "PMS-001",
+                    "kode_pemesanan": "MKS-90A9FF722DBF",
                     "status": "Menunggu",
                     "total_harga": "225000.00",
                     "catatan": "Hair Spa",
@@ -548,7 +548,7 @@
             "required": true,
             "schema": {
               "type": "string",
-              "example": "PMS-001"
+              "example": "MKS-90A9FF722DBF"
             }
           }
         ],
@@ -1057,7 +1057,7 @@
           },
           "kode_pemesanan": {
             "type": "string",
-            "example": "PMS-001"
+            "example": "MKS-90A9FF722DBF"
           },
           "status": {
             "type": "string",

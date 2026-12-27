@@ -30,12 +30,38 @@ router.get('/api-docs', (req, res) => {
 
             <script>
                 window.onload = function() {
+
+                    // Urutan endpoint pemesanan
+                    const urutanPemesanan = [
+                        'POST /api/pemesanan',
+                        'GET /api/pemesanan',
+                        'GET /api/pemesanan/{id}',
+                        'PUT /api/pemesanan/{id}',
+                        'GET /api/status/{kode}',
+                        'GET /api/riwayat',
+                        'DELETE /api/pemesanan/{id}'
+                    ];
+
+                    function posisiEndpoint(operation) {
+                        const endpoint =
+                            operation.get('method').toUpperCase()
+                            + ' ' + operation.get('path');
+
+                        const posisi =
+                            urutanPemesanan.indexOf(endpoint);
+
+                        return posisi === -1 ? 999 : posisi;
+                    }
+
                     SwaggerUIBundle({
                         url: '/openapi.json',
                         dom_id: '#swagger-ui',
                         deepLinking: true,
                         persistAuthorization: false,
-                        validatorUrl: null
+                        validatorUrl: null,
+
+                        operationsSorter: (a, b) =>
+                            posisiEndpoint(a) - posisiEndpoint(b)
                     });
                 };
             </script>
